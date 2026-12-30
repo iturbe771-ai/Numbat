@@ -1,7 +1,7 @@
 import { utcDay } from '../engine/day.ts';
 import { brand } from './brand.ts';
 import { el } from './dom.ts';
-import { ask } from './everyone.ts';
+import { ask, note } from './everyone.ts';
 import { pageLink, send } from './share.ts';
 import { store } from './storage.ts';
 import { tabs } from './ui.ts';
@@ -58,7 +58,7 @@ export function friendsPanel(box: HTMLElement, ready: Promise<unknown> = Promise
     }
     box.innerHTML = `${tabs('period', PERIODS.map((p) => p.name), period)}${clubs.map((c, i) => `<section class="club"><h2>${safe(c.name)}</h2>${table(c, period)}<div class="club-row"><button class="second" data-invite="${i}">Invite</button><button class="link" data-leave="${i}">Leave</button></div></section>`).join('')}<button class="link" id="more">New group</button>`;
     el(box, '#period').addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-tab]'); if (b) { period = +b.dataset.tab!; draw(); } });
-    box.querySelectorAll<HTMLElement>('[data-invite]').forEach((b) => b.addEventListener('click', () => { const c = clubs[+b.dataset.invite!]!; void send(b, `Join ${c.name} on ${TITLE}\n${pageLink()}#join-${c.code}`); }));
+    box.querySelectorAll<HTMLElement>('[data-invite]').forEach((b) => b.addEventListener('click', () => { const c = clubs[+b.dataset.invite!]!; void send(b, `Join ${c.name} on ${TITLE}\n${pageLink()}#join-${c.code}`); note('invite'); }));
     box.querySelectorAll<HTMLElement>('[data-leave]').forEach((b) => b.addEventListener('click', async () => {
       if (b.textContent === 'Leave') { b.textContent = 'Sure? Leave'; return; }
       await ask('club_leave', { p_code: clubs[+b.dataset.leave!]!.code, p_player: store.player() }); await refreshClubs(); draw();

@@ -3,6 +3,7 @@ import { createGame, isPaused, pressClear, pressDelete, pressDigit, replay, ROUN
 import { createRound, orderForPlayer, questionText } from '../engine/questions.ts';
 import { summarise, usualBy, type Result } from '../engine/result.ts';
 import { createClock } from './clock.ts';
+import { note } from './everyone.ts';
 import { calmMotion, el, markClass, stripHtml } from './dom.ts';
 import { questionsVersion, store, type ActiveRound, type InputType, type Kind, type RoundLog, type SavedRound } from './storage.ts';
 
@@ -160,6 +161,7 @@ export function playScreen(root: HTMLElement, round: ActiveRound, resuming: bool
       game = createGame(questions, round.autoClear);
     }
     store.setActive(round); // from here the attempt is used, whatever happens next
+    if (round.kind === 'daily') note('start');
     return true;
   }
   function begin(): void {

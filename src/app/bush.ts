@@ -17,6 +17,8 @@ export interface Palette { dusk: Rgb[]; near: Rgb; base: string; soil: string; s
 export const eyes = (x: number, y: number, size: number, extra = '') =>
   `<span class="eyes ${extra}" data-x="${x}" data-y="${y}" style="left:${x * 100}%;top:${y * 100}%;--s:${size}px;animation-delay:-${(x * 7 + y * 5) % 6}s"><i></i><i></i></span>`;
 
+/** Where the drop bear's red eyes may show on the home screen: in the treetops, clear of the name, the settings and the moon. */
+export const PERCHES: readonly (readonly [number, number])[] = [[.09, .33], [.34, .3], [.72, .4], [.9, .38]];
 /** A torch over a dark scene. It follows a finger, a mouse or its own slow drift. */
 export function torch(scene: HTMLElement, radius: number, onMove?: (x: number, y: number, r: number) => void, drift = true) {
   let x = scene.clientWidth * .3, y = scene.clientHeight * .75, tx = x, ty = y, r = radius, tr = radius, held = false, locked = false, frame = 0, pull = .07, pace = .07, idleFrom = performance.now() - 4e3;
@@ -32,10 +34,12 @@ export function torch(scene: HTMLElement, radius: number, onMove?: (x: number, y
     pull += (pace - pull) * .06; const k = calm ? 1 : held ? .34 : pull; x += (tx - x) * k; y += (ty - y) * k; r += (tr - r) * (calm ? 1 : .1);
     scene.style.setProperty('--x', `${x}px`); scene.style.setProperty('--y', `${y}px`); scene.style.setProperty('--r', `${r}px`);
     for (const p of scene.querySelectorAll<HTMLElement>('.eyes:not(.own,.pass)')) { // the found animal's eyes are drawn by the journey
-      const px = +p.dataset.x! * w, py = +p.dataset.y! * h, away = Math.hypot(px - x, py - y) - r, near = away < 16;
-      p.style.opacity = near ? '0' : String(Math.max(0, 1 - (away - 16) / 46)); // eyes only shine back at the edge of the light
+      const px = +p.dataset.x! * w, py = +p.dataset.y! * h, box = p.dataset.box?.split(',').map(Number), glow = r * 1.25;
+      // How far the edge of the light is from the animal, or from the eyes when they belong to nothing drawn.
+      const away = 8 + (box ? Math.hypot(Math.max(box[0]! - x, 0, x - box[2]!), Math.max(box[1]! - y, 0, y - box[3]!)) : Math.hypot(px - x, py - y)) - glow, near = away < 10;
+      p.style.opacity = near ? '0' : String(Math.min(1, (away - 10) / 14) * Math.max(0, 1 - Math.max(0, away - 50) / 60)); // fades out as the light arrives, and with distance
       // The red pair never lets the torch land on it.
-      if (near && p.classList.contains('shy') && !p.dataset.moved) { p.dataset.moved = '1'; window.setTimeout(() => { let a = .1, b = .1; for (let i = 0; i < 30; i++) { a = .1 + Math.random() * .78; b = scene.dataset.high ? .05 + Math.random() * .22 : .08 + Math.random() * .8; if (Math.hypot(a * w - x, b * h - y) > r + 60) break; }
+      if (near && p.classList.contains('shy') && !p.dataset.moved) { p.dataset.moved = '1'; window.setTimeout(() => { const far = PERCHES.filter(([a, b]) => Math.hypot(a * w - x, b * h - y) > glow + 24), [a, b] = far[Math.floor(Math.random() * far.length)] ?? PERCHES[0]!;
         p.dataset.x = `${a}`; p.dataset.y = `${b}`; p.style.left = `${a * 100}%`; p.style.top = `${b * 100}%`; delete p.dataset.moved; }, 900); }
     }
     onMove?.(x, y, r); frame = requestAnimationFrame(step);
@@ -87,6 +91,8 @@ const TONES: Record<string, Rgb> = { gum: [104, 98, 82], tall: [112, 106, 90], d
 /** Animals are only ever drawn inside the torch's circle, so nothing can show in the dark. */
 const PIC = Object.fromEntries(Object.entries(ART).map(([id, svg]) => { const [, , w, h] = svg.match(/viewBox="([^"]+)"/)![1]!.split(' ').map(Number) as [number, number, number, number], img = new Image();
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(/<svg [^>]*?viewBox/, `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="${Math.round(900 * h / w)}" viewBox`)); return [id, { img, tall: h / w }]; }));
+/** Height for each unit of width. */
+export const tallOf = (id: string): number => PIC[id]!.tall;
 /** x is the middle, y the feet, w the width. */
 export interface Beast { away?: boolean; home?: number; id: string; x: number; y: number; w: number; ground?: number }
 export interface Mark { name: string; at: number; kind: string; side: number }

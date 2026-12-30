@@ -23,6 +23,8 @@ export async function ask(name: string, values: Record<string, unknown>): Promis
     return reply.ok ? await reply.json() : null;
   } catch { return null; }
 }
+/** Tells the owner's dashboard that this player started, shared or invited today. Counted once a day, and never waited for. */
+export const note = (kind: 'start' | 'share' | 'invite'): void => { void ask('note_event', { p_game: 'numbat', p_player: store.player(), p_kind: kind }); };
 /** Sends this player's score, once however often it is called, and keeps the day's totals. Offline, nothing changes and the next visit tries again. */
 export async function count(round: Scored): Promise<void> {
   const pairs = await ask(EDITION.counter, { p_day: round.day, p_player: store.player(), p_score: round.score });

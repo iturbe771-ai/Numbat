@@ -1,3 +1,5 @@
+import { note } from './everyone.ts';
+
 /** Phones open their own share screen, which includes Copy. Computers copy straight away. */
 export async function send(button: HTMLElement, text: string): Promise<void> {
   if (matchMedia('(pointer: coarse)').matches && navigator.share) {
@@ -19,4 +21,4 @@ export async function send(button: HTMLElement, text: string): Promise<void> {
   }
 }
 export const pageLink = (): string => location.origin + location.pathname;
-export const onShare = (button: HTMLElement | null, text: () => string): void => button?.addEventListener('click', () => { void send(button, text()); });
+export const onShare = (button: HTMLElement | null, text: () => string): void => button?.addEventListener('click', () => { void send(button, text()); note('share'); });

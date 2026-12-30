@@ -38,6 +38,9 @@ Daily and practice are always separate. Missed days are left out, never zero. A 
 | Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 1 beaten player. The chart shows from the first player |
 | Rank | Equal scores share the best rank: 1, 2, 2, 4 | 1 player |
 
+## What the owner can see
+A private dashboard counts players, returns, groups, and who started, shared or invited, each at most once per player per day. Players are random numbers. No names, addresses or devices.
+
 ## Brand
 Working name: Numbat, provisional until trademark checks before public launch. A small mint silhouette with a striped back sits beside the name on the home and results screens. The favicon is a bolder head and shoulders. Never during play.
 

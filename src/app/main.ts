@@ -18,7 +18,7 @@ import { comparison, resultScreen, sections } from './results.ts';
 import { onShare, pageLink } from './share.ts';
 import { questionsVersion, randomId, store, type ActiveRound, type Kind, type RoundLog, type SavedRound } from './storage.ts';
 import { facts, focusMain, tabs } from './ui.ts';
-import { bushView, eyes, journey, MOON, tierOf, TIERS, torch, type Beast } from './bush.ts';
+import { bushView, eyes, journey, MOON, PERCHES, tallOf, tierOf, TIERS, torch, type Beast } from './bush.ts';
 
 const root = document.getElementById('app')!;
 document.body.classList.add('moon');
@@ -44,11 +44,14 @@ const home = (): void => show(() => {
   const plain = root.querySelector('#share');
   if (plain && now) { const share = plain.cloneNode(true) as HTMLElement; plain.replaceWith(share); onShare(share, () => message(now)); }
   const main = el(root, '.home'), top = document.createElement('div');
-  top.className = 'scene sky'; top.dataset.high = '1'; // the red eyes stay up in the trees
+  top.className = 'scene sky';
   main.classList.add('dark'); main.prepend(top);
   const view = bushView(top, [], MOON), beasts: Beast[] = HOMES.map(([id, x, y, w]) => ({ id, x: x * view.W, y: y * view.H, w }));
-  for (const b of beasts) { const t = TIERS.find((k) => k.id === b.id)!; top.insertAdjacentHTML('beforeend', eyes((b.x + (t.ex - .5) * b.w) / view.W, (b.y - b.w * .3) / view.H, 8)); }
-  top.insertAdjacentHTML('beforeend', eyes(.2, .16, 9, 'shy'));
+  for (const b of beasts) { const t = TIERS.find((k) => k.id === b.id)!; const high = b.w * tallOf(b.id);
+    // On its own head, and tied to its outline: they go dark before the light touches any of it.
+    top.insertAdjacentHTML('beforeend', eyes((b.x + (t.ex - .5) * b.w) / view.W, (b.y - high * (1 - t.ey)) / view.H, Math.max(3, Math.min(6, b.w * .06))));
+    (top.lastElementChild as HTMLElement).dataset.box = [b.x - b.w / 2, b.y - high, b.x + b.w / 2, b.y].join(); }
+  top.insertAdjacentHTML('beforeend', eyes(...PERCHES[0]!, 7, 'shy'));
   const light = torch(top, Math.min(80, innerWidth * .2), (x, y, r) => view.draw(0, 0, { x, y, r }, beasts));
   // A tab left open overnight moves on to the new round by itself.
   const check = window.setInterval(() => { if (utcDay(Date.now()) !== day) home(); }, 5_000);
