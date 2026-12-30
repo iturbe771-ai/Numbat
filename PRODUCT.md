@@ -33,7 +33,7 @@ Daily and practice are always separate. Missed days are left out, never zero. A 
 | History chart | Daily rounds sit on their dates, so missed days are gaps. Averages count games. Periods are games, not days |
 | Pace blocks | Answers per 20 seconds against your average for that block, over the last 30 games. A first round is compared with its own even pace | 1 game |
 | Race | Your average pace over the last 30 games of the same kind. The end is your best | 1 earlier game |
-| Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 1 beaten player. The chart needs 50 players |
+| Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 1 beaten player. The chart shows from the first player |
 | Rank | Equal scores share the best rank: 1, 2, 2, 4 | 1 player |
 
 ## Brand
@@ -48,9 +48,9 @@ After a daily round you walk in, passing other eyes in the dark, more of them th
 The fewest words that carry the meaning. Fragments are fine, full sentences are not needed. If a screen works without a line of text, leave the line out.
 
 ## Screens
-Home, settings, race explanation (once), play, results, progress. Daily results show the score and buttons at once, then the walk, then four tabs: Everyone, Friends, You, Pace. Practice results keep the 1.5-second replay.
+Home, settings, race explanation (once), play, results, progress. Daily results show the score and buttons at once, then the walk, then five tabs: Everyone, Country, Friends, You, Pace. Practice results keep the 1.5-second replay.
 
-After today's round, the home screen keeps the same four tabs, so the numbers can be seen again any time that day.
+After today's round, the home screen keeps the same tabs, so the numbers can be seen again any time that day.
 
 ## Friends
 A player gives a name (16 characters), names a group (24) and sends the invite link. No sign-up. One round counts in every group; up to 10 groups each, 50 people a group. Tables: today, 7 days (from 4 rounds), 30 days (from 15). Averages use calendar days and only days played. Equal scores share the best rank. Leaving deletes your name from the group, and an empty group is deleted. Only members can see a group.

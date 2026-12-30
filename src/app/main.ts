@@ -8,6 +8,7 @@ import { brand } from './brand.ts';
 import { historyChart } from './chart.ts';
 import { el, stripHtml } from './dom.ts';
 import { betterThan, count, everyoneHtml } from './everyone.ts';
+import { countryPanel } from './country.ts';
 import { friendsPanel, invited, joinScreen, friendsOn, refreshClubs } from './friends.ts';
 import { homeScreen, raceIntro } from './home.ts';
 import { finish, playScreen, rivals, type Finished } from './play.ts';
@@ -91,16 +92,17 @@ function results(f: Finished, earlier = store.history(f.saved.kind).filter((r) =
     const averages = ([[7, '7-game average'], [30, '30-game average']] as const).filter(([n]) => scores.length >= n).map(([n, name]) => [name, mean(scores.slice(-n)).toFixed(1)] as const);
     const panels = [
       () => `<div id="everyone">${everyoneHtml(saved, usual)}</div>`,
+      () => '<div id="country-tab"></div>',
       () => '<div id="friends"></div>',
       () => `<h2>Daily rounds</h2>${all.length > 1 ? historyChart(all, { show: 30, height: 150, byDate: true }) : ''}${facts([...(averages.length ? averages : [['Average so far', mean(scores).toFixed(1)] as const]), ['Best', Math.max(...scores)]])}<button class="link" id="progress">Progress</button>`,
       () => `${sections(result.sections, earlier)}${facts([['Longest run', result.longestRun], ['Wrong', saved.misses], ['Days running', dayStreak(all.map((r) => r.day), saved.day)]])}`];
     root.innerHTML = `<main class="result"><header>${brand}<span>Round ${roundNumber(Date.parse(saved.day))}</span></header>
       <div class="score"><h1>${saved.score}</h1><div class="verdict"><p>${comparison(saved.score, earlier)}</p></div></div>${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
       <div class="scene big"><p class="name"></p></div>
-      <div class="actions"><button class="main" id="share">Share</button></div>${tabs('panel', ['Everyone', 'Friends', 'You', 'Pace'], 0)}<section class="panel"></section>
+      <div class="actions"><button class="main" id="share">Share</button></div>${tabs('panel', ['Everyone', 'Country', 'Friends', 'You', 'Pace'], 0)}<section class="panel"></section>
       <div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div></main>`;
     const counted = count(saved), panel = el(root, '.panel'); let shown = 0;
-    const open = (i: number) => { shown = i; panel.innerHTML = panels[i]!(); root.querySelectorAll('#panel [data-tab]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); on('#progress', () => progress()); const friends = panel.querySelector<HTMLElement>('#friends'); if (friends) friendsPanel(friends, counted); };
+    const open = (i: number) => { shown = i; panel.innerHTML = panels[i]!(); root.querySelectorAll('#panel [data-tab]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); on('#progress', () => progress()); const friends = panel.querySelector<HTMLElement>('#friends'); if (friends) friendsPanel(friends, counted); const country = panel.querySelector<HTMLElement>('#country-tab'); if (country) countryPanel(country, saved, usual, counted); };
     open(0);
     el(root, '#panel').addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-tab]'); if (b) open(+b.dataset.tab!); });
     onShare(root.querySelector('#share'), () => message(saved));

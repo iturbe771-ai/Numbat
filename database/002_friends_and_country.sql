@@ -1,0 +1,2 @@
+-- Friends groups and country were added to the shared Supabase project "numbat" on 30 December 2026.
+-- The full SQL is in that project under Database > Migrations: friends_groups and country_scores. Both games use the same tables.

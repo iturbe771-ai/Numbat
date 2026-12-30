@@ -39,7 +39,6 @@ export interface Standing {
   readonly rank: number;
   readonly tied: number;
 }
-export const PLAYERS_FOR_CURVE = 50;
 /** Where a score sits among real scores. `counts` maps score to players, this player included. Null when nobody has played. */
 export function standing(counts: ReadonlyMap<number, number>, score: number): Standing | null {
   let players = 0, below = 0, above = 0;

@@ -18,4 +18,4 @@ Daily round, practice, number pad, keyboard, race, runs, streaks, moonlit home s
 ## Next
 1. Friends play both versions for a few days, then say which they would keep.
 2. Set the animal ranges from real scores.
-3. Written stage 2 design (server-checked rounds, country, moving a player to a new phone), reviewed before any server code.
+3. Written stage 2 design (server-checked rounds, moving a player to a new phone), reviewed before any server code.

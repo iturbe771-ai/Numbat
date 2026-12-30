@@ -231,7 +231,7 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
 #better{color:var(--mint);font-weight:700;font-size:16px;margin:-12px 0 16px}
 #better:empty{display:none}
 
-.result .tabs button,.recent .tabs button{font-size:15px;padding:0 2px}
+#panel button{flex:1 1 auto;font-size:14px;padding:0 1px}.field select{display:block;width:100%;height:52px;margin-top:6px;padding:0 12px;border:2px solid var(--line);border-radius:14px;background:var(--ground);color:var(--ink);font:inherit;font-size:18px;font-weight:700}
 .field{display:block;margin-top:14px;color:var(--dim);font-size:15px}.field input{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--ground);color:var(--ink);font:inherit;font-size:18px;font-weight:700}.field input:focus{outline:0;border-color:var(--mint)}
 .join .second,.join .main{margin-top:16px}.club{margin-top:18px!important;padding-top:0!important;border-top:0!important}.club-row{display:flex;align-items:center;gap:18px;margin-top:12px}.club-row .second{flex:1;margin:0}.panel .club-row .link{margin:0;color:var(--dim)}.league li>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .joining header{margin-bottom:18px}.joining .league{margin:18px 0 24px;width:100%}.joining form{width:100%;text-align:left}
@@ -242,7 +242,6 @@ pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;backgro
 .eyes{position:absolute;display:flex;gap:calc(var(--s)*1.05);transform:translate(-50%,-50%);pointer-events:none}.eyes i{width:var(--s);height:var(--s);border-radius:50%;background:#FFB000;box-shadow:0 0 var(--s) #FFB000}.eyes.shy i,.eyes.red i{background:#FF4A2E;box-shadow:0 0 var(--s) #FF4A2E}
 .recent .tabs{margin-top:0}
 .panel{margin-top:0!important;border-top:0!important;padding-top:20px!important;min-height:270px}.panel .link{display:block;margin-top:10px}.panel .facts{margin-top:18px}.panel .pace{margin:0;padding:0;border:0}
-.result .tabs button{font-size:15px;padding:0 2px}
 .stage{isolation:isolate}
 .far{position:absolute!important;z-index:-2;left:-24px;right:-24px;top:0;bottom:6px;pointer-events:none}
 /* --- layout */
@@ -510,7 +509,6 @@ html:has(.moon){background:#111B23}
     const recent = before2.slice(-30);
     return now.map((n, i) => n - Math.round(mean(recent.length ? recent.map((r) => r[i] ?? 0) : now)));
   }
-  var PLAYERS_FOR_CURVE = 50;
   function standing(counts, score) {
     let players = 0, below = 0, above = 0;
     for (const [s, n] of counts) {
@@ -678,6 +676,9 @@ html:has(.moon){background:#111B23}
     setClubs: (c) => write(`${EDITION.store}.clubs`, c),
     nick: () => read(`${EDITION.store}.nick`, ""),
     setNick: (name) => write(`${EDITION.store}.nick`, name),
+    /** Chosen by the player, as two letters. */
+    country: () => read(`${EDITION.store}.country`, ""),
+    setCountry: (code) => write(`${EDITION.store}.country`, code),
     testCounter: () => read(`${EDITION.store}.testCounter`, false),
     autoClear: () => read(`${EDITION.store}.autoClear`, true),
     setAutoClear: (on2) => write(`${EDITION.store}.autoClear`, on2),
@@ -720,9 +721,47 @@ html:has(.moon){background:#111B23}
     const s = standing(totals(round.day), round.score);
     return s && s.betterThan > 0 ? `Better than ${s.betterThan}% of players` : "";
   }
+  var playersToday = (n) => `<p class="note">${n} player${n === 1 ? "" : "s"} today</p>`;
   function everyoneHtml(round, average, title = "") {
     const counts = totals(round.day), s = standing(counts, round.score);
-    return `<h2>${title || betterThan(round) || "Everyone today"}</h2>${s && s.players >= PLAYERS_FOR_CURVE ? distributionChart(counts, round.score, average, s.median) : '<p class="soon">Chart coming soon</p>'}`;
+    return `<h2>${title || betterThan(round) || "Everyone today"}</h2>${s ? distributionChart(counts, round.score, average, s.median) + playersToday(s.players) : '<p class="soon">No scores yet</p>'}`;
+  }
+
+  // src/app/country.ts
+  var GAME = "numbat";
+  var CODES = "AD AE AF AG AI AL AM AO AR AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FO FR GA GB GD GE GH GI GL GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW".split(" ");
+  var names = (() => {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "region" });
+    } catch {
+      return null;
+    }
+  })();
+  var nameOf = (code) => names?.of(code) ?? code;
+  function countryPanel(box, round, average, ready) {
+    const pick = () => {
+      const list = CODES.map((c) => [c, nameOf(c)]).sort((a, b) => a[1].localeCompare(b[1]));
+      box.innerHTML = `<h2>Your country</h2><label class="field">Country<select id="country"><option value="">Choose</option>${list.map(([c, n]) => `<option value="${c}"${c === store.country() ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
+      const select = el(box, "select");
+      select.addEventListener("change", () => {
+        if (select.value) {
+          store.setCountry(select.value);
+          void show2();
+        }
+      });
+    };
+    const show2 = async () => {
+      const code = store.country(), name = nameOf(code);
+      box.innerHTML = `<h2>${name}</h2><p class="soon">One moment</p>`;
+      await ready;
+      const pairs = await ask("country_today", { p_game: GAME, p_player: store.player(), p_country: code, p_day: round.day });
+      if (!box.isConnected || code !== store.country()) return;
+      const counts = new Map(isPairs(pairs) ? pairs : []), s = standing(counts, round.score);
+      box.innerHTML = `<h2>${s && s.betterThan > 0 ? `Better than ${s.betterThan}% in ${name}` : name}</h2>${s ? distributionChart(counts, round.score, average, s.median) + playersToday(s.players) : `<p class="soon">${pairs ? "No scores yet" : "No connection"}</p>`}<button class="link" id="change">Change country</button>`;
+      el(box, "#change").addEventListener("click", pick);
+    };
+    if (store.country()) void show2();
+    else pick();
   }
 
   // src/app/share.ts
@@ -762,7 +801,7 @@ html:has(.moon){background:#111B23}
     return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
   }
   var facts = (items) => `<dl class="facts">${items.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
-  var tabs = (id, names, on2) => `<div class="tabs" id="${id}" role="group">${names.map((n, i) => `<button data-tab="${i}" aria-pressed="${i === on2}">${n}</button>`).join("")}</div>`;
+  var tabs = (id, names2, on2) => `<div class="tabs" id="${id}" role="group">${names2.map((n, i) => `<button data-tab="${i}" aria-pressed="${i === on2}">${n}</button>`).join("")}</div>`;
   var byKeyboard = false;
   addEventListener("keydown", () => {
     byKeyboard = true;
@@ -775,12 +814,12 @@ html:has(.moon){background:#111B23}
   }
 
   // src/app/friends.ts
-  var GAME = "numbat";
+  var GAME2 = "numbat";
   var TITLE = "Numbat";
   var isClubs = (v) => Array.isArray(v) && v.every((c) => c && typeof c.code === "string" && typeof c.name === "string" && Array.isArray(c.members) && c.members.every((m) => m && typeof m.nick === "string" && [m.today, m.w, m.m].every((n) => n === null || typeof n === "number")));
   var safe = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   async function refreshClubs() {
-    const clubs = await ask("club_mine", { p_game: GAME, p_player: store.player() });
+    const clubs = await ask("club_mine", { p_game: GAME2, p_player: store.player() });
     if (isClubs(clubs)) store.setClubs({ day: utcDay(Date.now()), clubs });
   }
   var clubsNow = () => {
@@ -810,7 +849,7 @@ html:has(.moon){background:#111B23}
           e.preventDefault();
           button.disabled = true;
           const nick = el(box, "#nick").value.trim(), name = el(box, "#club").value.trim();
-          const code = nick && name ? await ask("club_create", { p_game: GAME, p_player: store.player(), p_nick: nick, p_name: name }) : null;
+          const code = nick && name ? await ask("club_create", { p_game: GAME2, p_player: store.player(), p_nick: nick, p_name: name }) : null;
           button.disabled = false;
           if (typeof code !== "string") {
             status.textContent = "Not saved. Try again";
@@ -859,7 +898,7 @@ ${pageLink()}#join-${c.code}`);
   function joinScreen(root2, code, done) {
     history.replaceState(null, "", location.pathname);
     root2.innerHTML = `<main class="intro joining"><header>${brand}</header><p class="note" role="status">One moment</p></main>`;
-    void ask("club_name", { p_game: GAME, p_code: code }).then((name) => {
+    void ask("club_name", { p_game: GAME2, p_code: code }).then((name) => {
       const main = root2.querySelector(".joining");
       if (!main) return;
       const body = (html) => {
@@ -876,7 +915,7 @@ ${pageLink()}#join-${c.code}`);
         e.preventDefault();
         const button = el(root2, ".main"), nick = el(root2, "#nick").value.trim();
         button.disabled = true;
-        const joined = nick ? await ask("club_join", { p_game: GAME, p_code: code, p_player: store.player(), p_nick: nick }) : false;
+        const joined = nick ? await ask("club_join", { p_game: GAME2, p_code: code, p_player: store.player(), p_nick: nick }) : false;
         button.disabled = false;
         if (joined !== true) {
           el(root2, "[role=status]").textContent = joined === false && nick ? "Group is full" : "Not saved. Try again";
@@ -1000,8 +1039,9 @@ ${pageLink()}#join-${c.code}`);
   };
   function dayTabs(today, all) {
     const before2 = all.filter((r) => r.day < today.day);
-    return `<section class="recent">${tabs("panel", ["Everyone", "Friends", "You", "Pace"], 0)}
+    return `<section class="recent">${tabs("panel", ["Everyone", "Country", "Friends", "You", "Pace"], 0)}
     <div class="panel" id="everyone">${everyone(today, all)}</div>
+    <div class="panel" id="country-tab" hidden></div>
     <div class="panel" id="friends" hidden></div>
     <div class="panel" hidden><h2>Daily rounds</h2>${all.length > 1 ? historyChart(all, { show: 30, height: 150, byDate: true }) : ""}${facts([...averages(all).slice(-1), ["Best", Math.max(...all.map((r) => r.score))], ["Played", all.length]])}</div>
     <div class="panel" hidden>${sections(today.sections, before2)}${facts([["Longest run", today.longestRun ?? "–"], ["Wrong", today.misses], ["Days running", dayStreak(all.map((r) => r.day), today.day)]])}</div>
@@ -1019,6 +1059,8 @@ ${pageLink()}#join-${c.code}`);
       });
       buttons.forEach((o, k) => o.setAttribute("aria-pressed", String(k === i)));
     }));
+    const before2 = all.filter((r) => r.day < today.day);
+    countryPanel(el(root2, "#country-tab"), today, before2.length ? Math.round(mean(before2.slice(-30).map((r) => r.score))) : null, counted);
     friendsPanel(el(root2, "#friends"), counted);
     return () => {
       first.innerHTML = everyone(today, all);
@@ -1514,8 +1556,8 @@ ${pageLink()}#join-${c.code}`);
   ];
   var things = [];
   for (let z = 2.4; z < 150; z += 0.55) for (const side of [-1, 1]) {
-    const land = COUNTRY.find((c) => z / 3 < c.to), pick = (names) => {
-      const tone = names[Math.floor(rnd() * names.length)], set = P[tone];
+    const land = COUNTRY.find((c) => z / 3 < c.to), pick = (names2) => {
+      const tone = names2[Math.floor(rnd() * names2.length)], set = P[tone];
       return { tone, path: set[Math.floor(rnd() * set.length)] };
     };
     if (rnd() < land.thick * 0.8) things.push({ x: side * (1.75 + rnd() ** 1.3 * 7), z: z + rnd() * 0.5, k: 0.85 + rnd() * 0.35, ...pick(land.big) });
@@ -2122,6 +2164,7 @@ ${pageLink()}#join-${c.code}`);
       const averages2 = [[7, "7-game average"], [30, "30-game average"]].filter(([n]) => scores.length >= n).map(([n, name]) => [name, mean(scores.slice(-n)).toFixed(1)]);
       const panels = [
         () => `<div id="everyone">${everyoneHtml(saved, usual)}</div>`,
+        () => '<div id="country-tab"></div>',
         () => '<div id="friends"></div>',
         () => `<h2>Daily rounds</h2>${all.length > 1 ? historyChart(all, { show: 30, height: 150, byDate: true }) : ""}${facts([...averages2.length ? averages2 : [["Average so far", mean(scores).toFixed(1)]], ["Best", Math.max(...scores)]])}<button class="link" id="progress">Progress</button>`,
         () => `${sections(result.sections, earlier)}${facts([["Longest run", result.longestRun], ["Wrong", saved.misses], ["Days running", dayStreak(all.map((r) => r.day), saved.day)]])}`
@@ -2129,7 +2172,7 @@ ${pageLink()}#join-${c.code}`);
       root.innerHTML = `<main class="result"><header>${brand}<span>Round ${roundNumber(Date.parse(saved.day))}</span></header>
       <div class="score"><h1>${saved.score}</h1><div class="verdict"><p>${comparison(saved.score, earlier)}</p></div></div>${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
       <div class="scene big"><p class="name"></p></div>
-      <div class="actions"><button class="main" id="share">Share</button></div>${tabs("panel", ["Everyone", "Friends", "You", "Pace"], 0)}<section class="panel"></section>
+      <div class="actions"><button class="main" id="share">Share</button></div>${tabs("panel", ["Everyone", "Country", "Friends", "You", "Pace"], 0)}<section class="panel"></section>
       <div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div></main>`;
       const counted = count(saved), panel = el(root, ".panel");
       let shown = 0;
@@ -2140,6 +2183,8 @@ ${pageLink()}#join-${c.code}`);
         on("#progress", () => progress());
         const friends = panel.querySelector("#friends");
         if (friends) friendsPanel(friends, counted);
+        const country = panel.querySelector("#country-tab");
+        if (country) countryPanel(country, saved, usual, counted);
       };
       open(0);
       el(root, "#panel").addEventListener("click", (e) => {

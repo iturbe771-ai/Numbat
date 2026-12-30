@@ -1,4 +1,4 @@
-import { PLAYERS_FOR_CURVE, standing } from '../engine/stats.ts';
+import { standing } from '../engine/stats.ts';
 import { distributionChart } from './chart.ts';
 import { EDITION } from '../edition.ts';
 import { store } from './storage.ts';
@@ -12,7 +12,7 @@ const isLive = (): boolean => location.protocol === 'https:' || store.testCounte
 
 export interface Scored { readonly day: string; readonly score: number }
 type Pairs = [score: number, players: number][];
-const isPairs = (v: unknown): v is Pairs =>
+export const isPairs = (v: unknown): v is Pairs =>
   Array.isArray(v) && v.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => Number.isInteger(n) && n >= 0));
 
 /** Calls one database function. Null when there is no connection, or it said no. */
@@ -38,8 +38,9 @@ export function betterThan(round: Scored): string {
   const s = standing(totals(round.day), round.score);
   return s && s.betterThan > 0 ? `Better than ${s.betterThan}% of players` : '';
 }
+export const playersToday = (n: number): string => `<p class="note">${n} player${n === 1 ? '' : 's'} today</p>`;
 export function everyoneHtml(round: Scored, average: number | null, title = ''): string {
   const counts = totals(round.day), s = standing(counts, round.score);
-  return `<h2>${title || betterThan(round) || 'Everyone today'}</h2>${s && s.players >= PLAYERS_FOR_CURVE
-    ? distributionChart(counts, round.score, average, s.median) : '<p class="soon">Chart coming soon</p>'}`;
+  return `<h2>${title || betterThan(round) || 'Everyone today'}</h2>${s
+    ? distributionChart(counts, round.score, average, s.median) + playersToday(s.players) : '<p class="soon">No scores yet</p>'}`;
 }

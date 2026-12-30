@@ -4,7 +4,6 @@
 .eyes{position:absolute;display:flex;gap:calc(var(--s)*1.05);transform:translate(-50%,-50%);pointer-events:none}.eyes i{width:var(--s);height:var(--s);border-radius:50%;background:#FFB000;box-shadow:0 0 var(--s) #FFB000}.eyes.shy i,.eyes.red i{background:#FF4A2E;box-shadow:0 0 var(--s) #FF4A2E}
 .recent .tabs{margin-top:0}
 .panel{margin-top:0!important;border-top:0!important;padding-top:20px!important;min-height:270px}.panel .link{display:block;margin-top:10px}.panel .facts{margin-top:18px}.panel .pace{margin:0;padding:0;border:0}
-.result .tabs button{font-size:15px;padding:0 2px}
 .stage{isolation:isolate}
 .far{position:absolute!important;z-index:-2;left:-24px;right:-24px;top:0;bottom:6px;pointer-events:none}
 /* --- layout */
