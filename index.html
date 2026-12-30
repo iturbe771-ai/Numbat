@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Numbat</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3CclipPath%20id%3D%22c%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22/%3E%3C/clipPath%3E%3Cmask%20id%3D%22f%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%22-4%22%20y%3D%220%22%20width%3D%2272%22%20height%3D%2268%22%3E%3Crect%20x%3D%22-4%22%20width%3D%2272%22%20height%3D%2268%22%20fill%3D%22%23fff%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%224.6%22%3E%3Cpath%20d%3D%22M8.500%2014%20C5%2030%205%2048%208.500%2068%22/%3E%3Cpath%20d%3D%22M21%2016%20C17.500%2032%2017.500%2048%2021%2068%22/%3E%3C/g%3E%3C/mask%3E%3Cg%20clip-path%3D%22url%28%23c%29%22%3E%3Cg%20transform%3D%22translate%2864%200%29%20scale%28-1%201%29%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%230A1430%22/%3E%3Cpath%20d%3D%22M-2%2027%20C6%2019%2015%2019%2022%2024%20C27%2027.500%2031%2026.500%2035%2022.500%20C33%2017%2033%2012%2034.500%208.500%20C35.500%206%2038%206%2039.200%208.500%20L41.500%2014%20L43.500%208%20C44.500%205.800%2047%206%2048%208.500%20C49.500%2012.500%2049.500%2017.500%2048.500%2021.500%0A%20C52%2024%2056%2027%2060%2029.500%20C62.300%2031%2061.500%2034.200%2058.800%2034.400%20C51%2035.200%2046%2035.500%2041.500%2035%20C37%2042%2034%2050%2034%2066%20L-2%2066%20Z%22%20fill%3D%22%234FE8BE%22%20mask%3D%22url%28%23f%29%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:search" content="Numbat is a mental arithmetic speed game. Answer as many addition, subtraction, multiplication and division sums as you can in 120 seconds, with a number pad on phones and the keyboard on computers. After each daily round, a torchlit walk through the moonlit Australian bush finds an animal: the higher the score, the deeper you go.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111B23">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<style>
+:root{--ground:#0A1430;--panel:#13204A;--line:#22336A;--ink:#EEF3FF;--dim:#9FB0DA;--mint:#4FE8BE;--amber:#FFBE5C;--red:#FF6B78;--mark:#33457F;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ground);-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+ol,ul{list-style:none}
+main{width:100%;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:24px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--dim)}
+header strong{font-size:17px;font-weight:800;font-stretch:120%;color:var(--ink)}
+h1{font-weight:900;font-stretch:108%;letter-spacing:-.05em;line-height:.88}
+h2{font-size:17px;font-weight:700}
+small,.small{font-size:14px;color:var(--dim)}
+.note{font-size:14px;color:var(--dim)}
+.main,.second{width:100%;min-height:64px;border-radius:16px;font-size:21px;font-weight:800;flex:none}
+.main{background:var(--mint);color:#07122B}
+.second{background:var(--panel);min-height:52px;font-size:17px;margin-top:10px}
+.main:active,.second:active{transform:translateY(1px)}
+.strip{display:flex;align-items:flex-end;gap:1px;height:34px;flex:none}
+.strip i{flex:1;height:30%;background:var(--mark)}
+.strip .past{background:#5C74B8}
+.strip .one{height:72%;background:var(--mint)}
+.strip .two{height:100%;background:var(--mint)}
+
+.home h1{font-size:min(41vw,196px);margin:4px 0 0;text-align:center;text-indent:-.05em}
+.round{margin-top:min(4vh,28px);color:var(--dim);text-align:center}
+.home .lead{font-size:25px;line-height:1.25;font-weight:600;margin:14px 0 20px;text-align:center}
+.home .main{margin-top:26px}
+.home .note{text-align:center;margin-top:12px}
+.home .foot{margin-top:auto;padding-top:20px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:24px}
+.facts dt{font-size:14px;color:var(--dim)}
+.facts dd{font-size:28px;font-weight:800;line-height:1.15}
+.facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.switch{-webkit-tap-highlight-color:transparent;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.switch b{display:block;font-weight:600}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:none;border:2px solid var(--dim);position:relative;cursor:pointer}
+.switch input::after{content:"";position:absolute;width:20px;height:20px;border-radius:10px;background:var(--dim);top:4px;left:4px;transition:left .12s}
+.switch input:checked{background:var(--mint);border-color:var(--mint)}
+.switch input:checked::after{left:24px;background:#07122B}
+.switch>span:first-child{flex:1}
+.switch input{order:2}
+.state{width:1.9em;text-align:right;font-weight:700}
+.state i{font-style:normal;color:var(--dim)}
+.state .on{color:var(--mint)}
+.switch:has(:checked) .off,.switch:not(:has(:checked)) .on{display:none}
+
+.play{height:100vh;height:100dvh;min-height:0;padding-bottom:max(20px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;overflow:hidden}
+.hud{display:flex;justify-content:space-between;align-items:flex-end}
+.hud b{display:block;font-size:52px;line-height:1;font-weight:800;font-stretch:110%}
+.hud .right{text-align:right}
+#score{color:var(--mint)}
+.late{color:var(--amber)}
+.quit{background:none;color:var(--dim);font-size:15px;font-weight:600;min-height:44px;padding:0 16px;align-self:flex-start}
+.play .strip{margin-top:14px}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;font-weight:800;font-stretch:105%;letter-spacing:-.025em;white-space:nowrap}
+.sum{font-size:min(16.5vw,78px);line-height:1}
+.equals{display:none;color:var(--dim)}
+.answer{position:relative;min-width:3.2em;height:1.2em;font-size:min(16vw,66px);line-height:1.15;border-bottom:4px solid var(--mint);color:var(--mint);text-align:center}
+#wrong{position:absolute;inset:0;color:var(--red);opacity:0}
+.answer.bad{color:var(--red);border-color:var(--red)}
+.over .answer,.over .pad{visibility:hidden}
+.paused .answer{border-color:var(--amber)}
+.paused .pad{opacity:.35}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none;touch-action:none}
+.pad button{height:clamp(50px,8.4vh,70px);border-radius:14px;background:var(--panel);font-size:28px;font-weight:700;touch-action:none}
+.pad .word{font-size:17px;color:var(--dim)}
+.pad .down{background:#2B3F80}
+
+.race{display:flex;align-items:center;gap:14px;margin-top:14px;height:20px;flex:none}
+.track{position:relative;flex:1;height:4px;border-radius:2px;background:var(--line);margin-right:7px}
+.track::after{content:"";position:absolute;right:-2px;top:-6px;width:3px;height:16px;background:var(--ink)}
+.track i{position:absolute;width:14px;height:14px;border-radius:7px;top:-5px;margin-left:-7px}
+#usual{background:var(--ground);border:3px solid var(--amber);transition:left 1s linear}
+#me{background:var(--mint);transition:left .14s ease-out}
+#gap{font-size:15px;font-weight:700;color:var(--dim);min-width:5.4em;text-align:right;white-space:nowrap}
+#gap.up{color:var(--mint)}
+.stage{position:relative}
+.run{position:absolute;top:min(3vh,26px);font-size:17px;line-height:1.2;font-weight:700;font-stretch:100%;letter-spacing:0;color:var(--dim)}
+.run.hot{color:var(--mint)}
+.over .run{visibility:hidden}
+.streak{color:var(--amber);font-weight:600}
+
+.score{display:flex;align-items:flex-end;gap:16px;margin:22px 0 24px}
+.score h1{font-size:min(33vw,140px);margin-left:-.03em}
+.score b{display:block;font-size:21px;line-height:1.15;font-weight:800;color:var(--mint)}
+.score .below{color:var(--ink)}
+.score small{display:block;margin-top:5px;font-size:15px}
+.result .strip{height:44px}
+.sections{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:16px 0 10px}
+.sections li{text-align:center}
+.sections b{display:grid;place-content:center;justify-items:center;min-height:42px;padding:7px 0;border-radius:8px;background:var(--panel);font-size:17px}
+.sections .ahead b{background:var(--mint);color:#07122B}
+.sections .level b{background:var(--amber);color:#07122B}
+.sections .behind b{background:none;box-shadow:inset 0 0 0 2px #5C74B8}
+.actions{margin:22px 0 6px}
+.result section{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.ops li{display:grid;grid-template-columns:112px 1fr 52px;align-items:center;margin-top:10px;font-size:15px}
+.ops i{height:12px;border-radius:3px;background:#5C74B8}
+.ops .slow{background:var(--amber)}
+.ops b{text-align:right}
+.slow-list li{display:flex;justify-content:space-between;font-size:19px;padding:9px 0}
+.slow-list li+li{border-top:1px solid var(--line)}
+.slow-list span:last-child{color:var(--dim)}
+
+/* Short upright phones: the run gets its own line, so it cannot cover the sum. */
+@media (max-height:700px) and (max-width:559px){
+  .play{padding-top:14px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .hud b{font-size:42px}
+  .play .strip{margin-top:8px;height:26px}.race{margin-top:8px}
+  .stage{gap:2px}
+  .run{position:static;height:1.2em}
+  .sum{font-size:min(15vw,64px)}
+  .answer{font-size:min(14vw,56px)}
+}
+.verdict{position:relative;flex:1}
+#live{position:absolute;left:0;bottom:22px;color:var(--mint);opacity:0}
+.revealing #live{opacity:1}
+.later{transition:opacity .3s}
+.revealing .later{opacity:0;visibility:hidden}
+header>span{display:flex;align-items:center;gap:6px}
+.icon{width:44px;height:44px;margin-right:-10px;background:none;color:var(--dim)}
+.icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;display:block;margin:auto}
+.home header{height:32px}
+.note.left,.home .note.left{text-align:left;margin-top:8px}
+.link{background:none;color:var(--mint);font-weight:700;font-size:16px;min-height:44px;padding:0 2px}
+.recent{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.recent .facts{margin-top:14px}
+dialog{border:0;border-radius:20px;background:var(--panel);color:var(--ink);padding:24px;width:min(440px,calc(100vw - 32px));margin:auto}
+dialog::backdrop{background:rgb(4 9 24 / .72)}
+dialog .switch{border-top:0;border-bottom:1px solid #30437F;margin-top:6px}
+dialog .second{background:#2B3F80;margin-top:14px}
+dialog .link{margin-top:10px}
+.beaten #me{box-shadow:0 0 0 4px rgb(79 232 190 / .35)}
+.beaten::after{background:var(--mint)}
+.intro{justify-content:center}
+.intro h1{font-size:44px;letter-spacing:-.03em;line-height:1}
+.demo{margin:36px 0 28px}
+.intro li{display:flex;align-items:center;gap:14px;font-size:18px;padding:8px 0}
+.dot{width:16px;height:16px;border-radius:8px;flex:none}
+.dot.me{background:var(--mint)}.dot.usual{border:3px solid var(--amber)}.dot.end{width:4px;height:20px;border-radius:0;background:var(--ink);margin:0 6px}
+.intro .main{margin-top:28px}.intro .note{text-align:center;margin-top:12px}
+.chart{margin-top:12px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart line{stroke:var(--line)}
+.chart text{fill:var(--dim);font:500 13px Archivo,system-ui,sans-serif}
+.chart circle{fill:#7F93CC}.chart .last{fill:var(--ink)}
+.chart path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.chart .only.a7{fill:var(--mint);stroke:none}.chart .only.a30{fill:var(--amber);stroke:none}
+.a7{stroke:var(--mint);stroke-width:3.5}.a30{stroke:var(--amber);stroke-width:3;stroke-dasharray:7 6}
+figcaption{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:14px;color:var(--dim)}
+figcaption span::before{content:"";display:inline-block;vertical-align:middle;margin-right:7px;width:16px;border-top:3px solid var(--mint)}
+figcaption .kd::before{width:7px;height:7px;border:0;border-radius:4px;background:#7F93CC}
+figcaption .k30::before,figcaption .kavg::before{border-top-color:var(--amber)}
+figcaption .k30::before{border-top-style:dashed}
+figcaption .kmed::before{border-top:3px dotted var(--ink)}
+.dist rect{fill:#3C5299}.dist .mine{fill:var(--mint)}
+.dist line.median{stroke:var(--ink);stroke-width:2;stroke-dasharray:2 5}
+.dist line.avg{stroke:var(--amber);stroke-width:4}
+.dist line.you{stroke:var(--mint);stroke-width:2}
+.dist text.you{fill:var(--mint);font-size:16px;font-weight:800}
+.tabs{display:flex;gap:4px;background:var(--panel);border-radius:12px;padding:4px;margin-top:16px}
+.tabs button{flex:1;min-height:44px;border-radius:9px;background:none;color:var(--dim);font-size:15px;font-weight:700}
+.tabs [aria-pressed=true]{background:var(--ink);color:#07122B}
+.progress h1{font-size:31px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin-top:24px}
+.progress section{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.progress section p{margin-top:6px}
+.progress .chart{margin-top:18px}
+.score em{font-style:normal;color:var(--mint);font-weight:700}
+.pair{display:flex;gap:10px}.pair .second{flex:1;width:auto}
+.pace .sections{margin-top:12px}
+.league{margin-top:8px}
+.league li{display:grid;grid-template-columns:26px 1fr 44px 56px;align-items:center;height:46px;margin:0 -10px;padding:0 10px;border-radius:10px;font-size:17px}
+.league li>span:nth-child(3){font-weight:800;font-size:19px;text-align:right}.league small{text-align:right}
+.league li>span:first-child{color:var(--dim)}
+.league .you{background:#1C3A5C}
+pre{white-space:pre-wrap;font:500 16px/1.45 Archivo,system-ui,sans-serif;background:var(--panel);border-radius:14px;padding:16px;margin-top:10px}
+
+@media (min-width:760px) and (min-height:560px){
+  main{padding:40px 24px}
+  .play{max-width:1180px;padding:44px 56px}
+  .hud b{font-size:84px}
+  .play .strip{height:52px;gap:3px;margin-top:22px}
+  .stage{flex-direction:row;gap:.3em;font-size:min(9.2vw,116px)}
+  .sum,.answer{font-size:inherit}
+  .sum{width:4.9em;text-align:right} /* fixed place, so eyes do not chase it */
+  .equals{display:block}
+  .answer{min-width:2.5em;border-bottom-width:7px}
+  .pad{width:340px;margin:0 auto}
+}
+/* A mouse means a computer: the number pad is not needed. */
+@media (hover:hover) and (pointer:fine){html:not(.touch) .pad{display:none}}
+/* Phone on its side. */
+@media (max-height:559px) and (min-width:560px){
+  .play{max-width:none;display:grid;grid-template:auto auto auto 1fr/1fr 280px;column-gap:28px;padding:14px max(20px,env(safe-area-inset-left))}
+  .play .hud{grid-column:1}.play .strip{grid-column:1}.play .race{grid-column:1}.play .stage{grid-area:4/1}
+  .pad{grid-area:1/2/5/3;align-self:center}
+  .pad button{height:min(62px,19vh)}
+  .sum,.answer{font-size:min(9vw,60px)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+.sections b em{font-style:normal;font-weight:600;font-size:13px;line-height:1.1}
+.sections small{font-size:11px;letter-spacing:-.02em;white-space:nowrap}
+
+.brand{display:inline-flex;align-items:center;gap:9px;font-size:20px}
+.mark{height:21px;width:auto;color:var(--mint);flex:none}
+.axis{position:relative;height:30px;margin:-2px 0 0;font-size:12px;color:var(--dim);display:flex;justify-content:space-between;align-items:flex-end}
+.axis::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;border-radius:1px;background:var(--mark)}
+.axis i{position:absolute;top:0;width:2px;height:6px;margin-left:-1px;background:var(--mark)}
+.axis .minute{height:10px;background:var(--dim)}
+.axis i:first-child{margin-left:0}.axis i:nth-child(7){margin-left:-2px}
+.axis span{line-height:1}.axis span:nth-last-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.soon{display:grid;place-items:center;height:96px;margin-top:12px;border-radius:14px;border:2px dashed var(--line);color:var(--dim)}
+.result header{margin-bottom:14px}
+.pace .axis+.note{margin-top:14px}
+#better{color:var(--mint);font-weight:700;font-size:16px;margin:-12px 0 16px}
+#better:empty{display:none}
+
+/* The bush, and the moonlit palette. Loaded after style.css. */
+.home .pair{margin-top:0}
+.scene{position:relative;overflow:hidden;touch-action:none}.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eyes{position:absolute;display:flex;gap:calc(var(--s)*1.05);transform:translate(-50%,-50%);pointer-events:none}.eyes i{width:var(--s);height:var(--s);border-radius:50%;background:#FFB000;box-shadow:0 0 var(--s) #FFB000}.eyes.shy i,.eyes.red i{background:#FF4A2E;box-shadow:0 0 var(--s) #FF4A2E}
+.panel{margin-top:0!important;border-top:0!important;padding-top:20px!important;min-height:270px}.panel .link{display:block;margin-top:10px}.panel .facts{margin-top:18px}.panel .pace{margin:0;padding:0;border:0}
+.result .tabs button{font-size:15px;padding:0 2px}
+.stage{isolation:isolate}
+.far{position:absolute!important;z-index:-2;left:-24px;right:-24px;top:0;bottom:6px;pointer-events:none}
+/* --- layout */
+.moon{background:var(--ground)}
+.moon .main{background:#FFE9A8;color:#0A0806;border-radius:32px}.moon .second{border-radius:26px}.moon .pad button{border-radius:32px}
+.moon .score h1,.moon .home h1,.moon .hud b{font-stretch:62%;letter-spacing:-.03em}
+.moon .strip .past:not(.one,.two){background:#6A5630}.moon .pad .down,.moon dialog .second{background:#5C471F}
+.moon .chart circle{fill:#A58C55}.moon .chart .last{fill:#FFE9A8}.moon figcaption .kd::before{background:#A58C55}.moon .dist rect{fill:#6B5426}.moon .dist .mine{fill:#FFB000}
+.moon .sections .behind b{box-shadow:inset 0 0 0 2px #7A6335}.moon .sections .ahead b{background:#FFE9A8}.moon .sections .level b{background:#C98A2B}
+.moon .tabs [aria-pressed=true]{color:#0A0806}
+.moon .home.dark .sky{height:min(43vh,360px);margin:0 -24px;order:-1}.moon .home.dark header{position:absolute;left:24px;right:24px;top:24px;z-index:2;max-width:432px;margin:auto}.moon .home{position:relative;padding-top:0}
+.moon .home .round{margin-top:14px}.moon .home h1{font-size:92px;margin:2px 0 0}.moon .home .lead{font-size:20px;margin:8px 0 10px}.moon .home .main{margin-top:14px}
+.moon .big{height:min(33vh,270px);margin:12px -24px 0}.moon .result .score{margin:10px 0 16px;justify-content:center}.moon .result .score h1{font-size:min(38vw,150px)}.moon .verdict{flex:none;max-width:170px}
+.name{position:absolute;left:24px;right:24px;bottom:4px;text-align:center;font-weight:800;font-size:20px;opacity:0;transition:opacity .3s}.name span{position:absolute;right:0;bottom:2px;font-size:14px;color:#FFB000}.found .name{opacity:1}
+.moon .actions{margin:16px 0 0}.moon .result header{margin-bottom:8px}
+
+/* --- moonlight palette */
+.moon{--ground:#111B23;--panel:#1E2C37;--line:#2D3E4B;--ink:#EDF1EA;--dim:#A3B5BB;--mint:#A8D8BF;--amber:#E9BE83;--mark:#3C5160;--red:#F08A7C}
+html:has(.moon){background:#111B23}
+.moon .main{background:#F1DFB4;color:#17222B}.moon .home h1,.moon .score h1,.moon .hud b{color:var(--ink)}.moon .hud #score{color:var(--mint)}
+.moon .strip .past:not(.one,.two){background:#5E7686}.moon .pad .down,.moon dialog .second{background:#3A5060}
+.moon .chart circle{fill:#7F98A6}.moon .chart .last{fill:var(--ink)}.moon figcaption .kd::before{background:#7F98A6}.moon .dist rect{fill:#4A6272}.moon .dist .mine{fill:var(--mint)}
+.moon .sections .behind b{box-shadow:inset 0 0 0 2px #6C8493}.moon .sections .ahead b{background:var(--mint)}.moon .sections .level b{background:var(--amber)}
+.moon .tabs [aria-pressed=true],.moon .sections .ahead b,.moon .sections .level b{color:#17222B}
+.moon .name span{color:var(--amber)}
+.moon .far{opacity:.4;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+.moon .sky canvas,.moon .big canvas{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}.moon .big{height:min(37vh,310px)}
+.moon .name{text-shadow:0 1px 6px #0B1218,0 0 3px #0B1218}
+.moon .eyes i{background:#F3DFA6;box-shadow:0 0 var(--s) #E8C877}.moon .eyes.shy i,.moon .eyes.red i{background:#FF7A62;box-shadow:0 0 var(--s) #FF6A50}
+
+.name i{font-style:normal;font-weight:500;font-size:14px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(() => {
+  // src/edition.ts
+  var EDITION = { store: "numbat", seed: "numbat", counter: "submit_score_numbat" };
+
+  // src/engine/day.ts
+  var DAY_MS = 864e5;
+  var FIRST_DAY = Date.UTC(2026, 11, 30) / DAY_MS;
+  var utcDay = (now) => new Date(now).toISOString().slice(0, 10);
+  var roundNumber = (now) => Math.max(1, Math.floor(now / DAY_MS) - FIRST_DAY + 1);
+  var dayNumber = (day) => Date.parse(day) / DAY_MS;
+  var dailySeed = (day) => `${EDITION.seed}:${day}`;
+  function dayStreak(days, today) {
+    const played = new Set(days.map((d) => Date.parse(d) / DAY_MS));
+    let day = Date.parse(today) / DAY_MS, streak = 0;
+    if (!played.has(day)) day--;
+    while (played.has(day)) {
+      streak++;
+      day--;
+    }
+    return streak;
+  }
+  function longestDayStreak(days) {
+    return Math.max(0, ...days.map((d) => dayStreak(days, d)));
+  }
+  var msToNextRound = (now) => DAY_MS - now % DAY_MS;
+
+  // src/engine/game.ts
+  var ROUND_MS = 12e4;
+  var MISSES_BEFORE_PAUSE = 3;
+  var PAUSE_MS = 1e3;
+  var createGame = (questions, autoClear = true) => ({ questions, autoClear, index: 0, input: "", entries: [], misses: 0, missesHere: 0, run: 0, pausedUntil: 0 });
+  var isOver = (at) => at >= ROUND_MS;
+  var isPaused = (game, at) => at < game.pausedUntil;
+  function complete(game, value, at) {
+    const right = game.questions[game.index]?.answer === value;
+    const entries = [...game.entries, { at, value }];
+    if (right) return { ...game, entries, index: game.index + 1, input: "", missesHere: 0, run: game.run + 1 };
+    const missesHere = game.missesHere + 1;
+    const pause = missesHere >= MISSES_BEFORE_PAUSE;
+    return {
+      ...game,
+      entries,
+      input: "",
+      misses: game.misses + 1,
+      run: 0,
+      missesHere: pause ? 0 : missesHere,
+      pausedUntil: pause ? at + PAUSE_MS : game.pausedUntil
+    };
+  }
+  function pressDigit(game, digit, at) {
+    const question = game.questions[game.index];
+    if (!question || at < 0 || isOver(at) || isPaused(game, at)) return game;
+    if (game.input === "" && digit === 0) return game;
+    const input = game.input + digit;
+    if (Number(input) === question.answer) return complete(game, question.answer, at);
+    const length = String(question.answer).length;
+    if (game.autoClear && input.length >= length) return complete(game, Number(input), at);
+    if (!game.autoClear && input.length === length) return { ...complete(game, Number(input), at), input };
+    return input.length > 6 ? game : { ...game, input };
+  }
+  function pressDelete(game, at) {
+    return game.input === "" || isOver(at) ? game : { ...game, input: game.input.slice(0, -1) };
+  }
+  function pressClear(game, at) {
+    return game.input === "" || isOver(at) ? game : { ...game, input: "" };
+  }
+  function replay(questions, entries, autoClear = true) {
+    return entries.reduce((game, e) => complete(game, e.value, e.at), createGame(questions, autoClear));
+  }
+
+  // src/engine/random.ts
+  function hash(text) {
+    let h = 1779033703 ^ text.length;
+    for (let i = 0; i < text.length; i++) {
+      h = Math.imul(h ^ text.charCodeAt(i), 3432918353);
+      h = h << 13 | h >>> 19;
+    }
+    return () => {
+      h = Math.imul(h ^ h >>> 16, 2246822507);
+      h = Math.imul(h ^ h >>> 13, 3266489909);
+      return (h ^= h >>> 16) >>> 0;
+    };
+  }
+  function createRandom(seed) {
+    const next = hash(seed);
+    let a = next(), b = next(), c = next(), d = next();
+    const step = () => {
+      const t = (a + b | 0) + d | 0;
+      d = d + 1 | 0;
+      a = b ^ b >>> 9;
+      b = c + (c << 3) | 0;
+      c = c << 21 | c >>> 11;
+      c = c + t | 0;
+      return t >>> 0;
+    };
+    for (let i = 0; i < 12; i++) step();
+    return step;
+  }
+  function between(random, min, max) {
+    const span = max - min + 1;
+    const limit = Math.floor(4294967296 / span) * span;
+    let n = random();
+    while (n >= limit) n = random();
+    return min + n % span;
+  }
+  function shuffled(items, random) {
+    const out = [...items];
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = between(random, 0, i);
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  // src/engine/questions.ts
+  var QUESTIONS_VERSION = 1;
+  var RULES_VERSION = 2;
+  var COMPARABLE_RULES = [1, 2];
+  var COMPARABLE_QUESTIONS = [1];
+  var OPERATIONS = ["+", "-", "×", "÷"];
+  var GROUP_SIZE = 8;
+  var ROUND_QUESTIONS = 240;
+  function make(op, random) {
+    if (op === "+" || op === "-") {
+      const a2 = between(random, 2, 100), b2 = between(random, 2, 100);
+      return op === "+" ? { op, left: a2, right: b2, answer: a2 + b2 } : { op, left: a2 + b2, right: a2, answer: b2 };
+    }
+    const a = between(random, 2, 12), b = between(random, 2, 100);
+    return op === "×" ? { op, left: a, right: b, answer: a * b } : { op, left: a * b, right: a, answer: b };
+  }
+  function difficulty({ op, left, right, answer }) {
+    const digits = 16 * String(answer).length;
+    if (op === "+") return digits + (left % 10 + right % 10 >= 10 ? 25 : 0) + (left > 9 && right > 9 ? 15 : 0);
+    if (op === "-") return digits + (left % 10 < right % 10 ? 35 : 0) + (right > 9 ? 15 : 0);
+    const small = op === "×" ? left : right;
+    const large = op === "×" ? right : answer;
+    if (small === 10 || large % 10 === 0) return digits;
+    return digits + (large > 12 ? 90 + 5 * small + (large % 10 > 5 ? 30 : 0) : 5);
+  }
+  var HARD_ABOVE = { "+": 63, "-": 47, "×": 172, "÷": 157 };
+  var isHard = (q) => difficulty(q) > HARD_ABOVE[q.op];
+  var identity = (q) => q.op === "+" ? `+${Math.min(q.left, q.right)},${Math.max(q.left, q.right)}` : `${q.op}${q.left},${q.right}`;
+  function createRound(seed, count2 = ROUND_QUESTIONS) {
+    const random = createRandom(`v${QUESTIONS_VERSION}:${seed}`);
+    const used = /* @__PURE__ */ new Set();
+    const round = [];
+    while (round.length < count2) {
+      const group = [];
+      for (const op of OPERATIONS) for (const hard of [false, true]) {
+        let q = make(op, random);
+        while (isHard(q) !== hard || used.has(identity(q))) q = make(op, random);
+        used.add(identity(q));
+        group.push(q);
+      }
+      round.push(...shuffled(group, random));
+    }
+    return round.slice(0, count2);
+  }
+  function orderForPlayer(round, playerSeed) {
+    const random = createRandom(`order:${playerSeed}`);
+    const out = [];
+    for (let i = 0; i < round.length; i += GROUP_SIZE) out.push(...shuffled(round.slice(i, i + GROUP_SIZE), random));
+    return out;
+  }
+
+  // src/engine/result.ts
+  var SECTIONS = 6;
+  function summarise(questions, entries) {
+    const answered = [];
+    const perSecond = new Array(ROUND_MS / 1e3).fill(0);
+    const sections2 = new Array(SECTIONS).fill(0);
+    let index = 0, last = 0, run = 0, longestRun = 0;
+    for (const { at, value } of entries) {
+      const question = questions[index];
+      if (!question || value !== question.answer) {
+        run = 0;
+        continue;
+      }
+      longestRun = Math.max(longestRun, ++run);
+      answered.push({ question, at, took: at - last });
+      perSecond[Math.floor(at / 1e3)]++;
+      sections2[Math.floor(at / (ROUND_MS / SECTIONS))]++;
+      last = at;
+      index++;
+    }
+    return { score: index, misses: entries.length - index, longestRun, answered, perSecond, sections: sections2 };
+  }
+  function usualBy(at, rounds) {
+    if (!rounds.length) return 0;
+    const size = ROUND_MS / SECTIONS;
+    let total = 0;
+    for (let i = 0; i < SECTIONS; i++) {
+      const share = Math.min(1, Math.max(0, (at - i * size) / size));
+      total += share * mean(rounds.map((r) => r[i] ?? 0));
+    }
+    return total;
+  }
+  var mean = (n) => n.reduce((a, b) => a + b, 0) / n.length;
+  function median(n) {
+    const s = [...n].sort((a, b) => a - b), m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+  function secondsByOperation(answered) {
+    return OPERATIONS.flatMap((op) => {
+      const times = answered.filter((a) => a.question.op === op).map((a) => a.took / 1e3);
+      return times.length ? [{ op, seconds: median(times) }] : [];
+    });
+  }
+  var slowest = (answered, count2 = 3) => [...answered].sort((a, b) => b.took - a.took).slice(0, count2);
+
+  // src/engine/stats.ts
+  var movingAverage = (scores, size) => scores.map((_, i) => i + 1 < size ? null : mean(scores.slice(i + 1 - size, i + 1)));
+  function improvement(scores, size = 7) {
+    if (scores.length < size * 2) return null;
+    const first = mean(scores.slice(0, size)), points = mean(scores.slice(-size)) - first;
+    return { points, percent: first > 0 ? points / first * 100 : null };
+  }
+  function usualRange(scores) {
+    const s = scores.slice(-30).sort((a, b) => a - b);
+    if (s.length < 10) return null;
+    const cut = Math.floor(s.length * 0.1);
+    return [s[cut], s[s.length - 1 - cut]];
+  }
+  var paceOf = (gap) => gap >= 2 ? "ahead" : gap <= -2 ? "behind" : "level";
+  function paceGaps(now, before2) {
+    const recent = before2.slice(-30);
+    return now.map((n, i) => n - Math.round(mean(recent.length ? recent.map((r) => r[i] ?? 0) : now)));
+  }
+  var PLAYERS_FOR_CURVE = 50;
+  function standing(counts, score) {
+    let players = 0, below = 0, above = 0;
+    for (const [s, n] of counts) {
+      players += n;
+      if (s < score) below += n;
+      else if (s > score) above += n;
+    }
+    if (!players) return null;
+    return { players, median: medianOf(counts, players), betterThan: Math.floor(below * 100 / players), rank: above + 1, tied: players - below - above };
+  }
+  function medianOf(counts, players) {
+    const sorted = [...counts].filter(([, n]) => n > 0).sort(([a], [b]) => a - b);
+    const at = (position) => {
+      let seen = 0;
+      for (const [s, n] of sorted) if ((seen += n) >= position) return s;
+      return sorted.at(-1)[0];
+    };
+    return (at(Math.floor((players + 1) / 2)) + at(Math.floor(players / 2) + 1)) / 2;
+  }
+
+  // src/engine/share.ts
+  var SQUARE = { ahead: "🟩", level: "🟨", behind: "⬜" };
+  function shareText(round, before2, link, extra = []) {
+    const gaps = paceGaps(round.sections, before2.map((r) => r.sections));
+    return [
+      `Numbat #${roundNumber(Date.parse(round.day))}`,
+      `${round.score} correct in 120 seconds`,
+      gaps.map((g) => SQUARE[paceOf(g)]).join(""),
+      ...extra,
+      "",
+      `Beat me: ${link}`
+    ].join("\n");
+  }
+
+  // src/app/brand.ts
+  var brand = `<strong class="brand"><svg class="mark" viewBox="-19 10 251 96" aria-hidden="true"><g transform="translate(213 0) scale(-1 1)"><mask id="numbat" maskUnits="userSpaceOnUse" x="-24" y="0" width="264" height="120"><rect x="-24" width="264" height="120" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M84 30 C74 44 72 57 77 69" stroke-width="4.8"/><path d="M100 22 C87 40 86 56 92 71" stroke-width="4.8"/><path d="M114 20 C102 40 101 55 108 71" stroke-width="4.8"/><path d="M130 22 C117 39 117 53 123 67" stroke-width="4.8"/><path d="M144 30 C133 43 132 53 136.500 61" stroke-width="4.8"/><path d="M189 44.500 L211 49" stroke-width="2.800"/></g></mask><path d="M66 53 C53 63 38 68 20 66 C9 65 0 61 -8 55 C-12 52 -17 55.500 -14.500 60 C-7 74 10 83 30 83 C43 83 53 80 61 75 C62.500 80 63 84 61 88 L55.500 98 C54 101 56 104 59.500 104 L73 104 C75.500 101 73.500 98 69 97.500 L80 86 C88 80 98 80 108 81 C122 82 135 80 145 75.500 L149.500 88 L148.500 98 C148.500 101.500 150.500 104 153.500 104 L166 104 C168 101 166 98 161 97.500 L160 74 C166 67 171 60 177 53.500 C190 55 208 54.500 227 52.500 C230 52 230 48.800 227 48 C215 44.500 204 38.500 193 34.500 C193.500 28 192.500 22 189.500 18 C187.500 15.500 185.500 16 184.500 18.500 L182 27 C181 22.500 179 19 177 17 C175 15 173 16 172.500 18.500 C171.500 24 172 30 174 35 C165 42.500 156 45 146 41 C134 36 124 28 108 28 C90 28 79 44 66 53 Z" fill="currentColor" mask="url(#numbat)"/></g></svg>Numbat</strong>`;
+
+  // src/app/chart.ts
+  var W = 342;
+  var path = (points) => points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  var AXIS = 20;
+  var dateName = (day, withYear) => new Date(day * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...withYear ? { year: "2-digit" } : {}, timeZone: "UTC" });
+  function historyChart(rounds, { show: show2 = rounds.length, height = 190, byDate }) {
+    const from = Math.max(0, rounds.length - show2), shown = rounds.slice(from);
+    if (!shown.length) return "";
+    const scores = rounds.map((r) => r.score);
+    const seven = movingAverage(scores, 7).slice(from), thirty = movingAverage(scores, 30).slice(from);
+    const drawn = [...shown.map((r) => r.score), ...seven, ...thirty].filter((v) => v !== null);
+    let low = Math.max(0, Math.floor((Math.min(...drawn) - 2) / 10) * 10), high = Math.ceil((Math.max(...drawn) + 2) / 10) * 10;
+    if (high - low < 20) {
+      low = Math.max(0, low - 10);
+      high = low + 30;
+    }
+    const step = high - low > 120 ? 50 : high - low > 50 ? 20 : 10;
+    const days = shown.map((r) => dayNumber(r.day)), first = days[0], span = days.at(-1) - first;
+    const place = (i) => byDate ? span ? (days[i] - first) / span : 0.5 : shown.length < 2 ? 0.5 : i / (shown.length - 1);
+    const x = (i) => 30 + place(i) * (W - 40), bottom = height - AXIS;
+    const y = (v) => 8 + (high - v) / (high - low) * (bottom - 16);
+    let grid = "";
+    for (let v = low; v <= high; v += step) grid += `<line x1="26" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="0" y="${y(v) + 4}">${v}</text>`;
+    const label = (at, text, anchor) => `<text class="when" x="${at}" y="${height - 3}" text-anchor="${anchor}">${text}</text>`;
+    const date = (day) => dateName(day, span > 300);
+    if (byDate) {
+      grid += span ? label(26, date(first), "start") + label(W, date(first + span), "end") : label(30 + (W - 40) / 2, date(first), "middle");
+      const middle = Math.round(span / 2);
+      if (span >= 6) grid += label(30 + middle / span * (W - 40), date(first + middle), "middle");
+    } else if (shown.length > 1) grid += label(26, "Oldest", "start") + label(W, "Latest", "end");
+    const line = (values, name) => {
+      const points = values.flatMap((v, i) => v === null ? [] : [[x(i), y(v)]]);
+      if (points.length === 1) return `<circle class="${name} only" cx="${points[0][0].toFixed(1)}" cy="${points[0][1].toFixed(1)}" r="5"/>`;
+      return points.length ? `<path class="${name}" d="${path(points)}"/>` : "";
+    };
+    const dots = shown.map((r, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(r.score).toFixed(1)}" r="${i === shown.length - 1 ? 5 : shown.length > 45 ? 2 : 3}"${i === shown.length - 1 ? ' class="last"' : ""}/>`).join("");
+    const key = [scores.length >= 7 ? '<span class="k7">7-game average</span>' : "", scores.length >= 30 ? '<span class="k30">30-game average</span>' : ""].join("");
+    return `<figure class="chart"><svg viewBox="0 0 ${W} ${height}" role="img" aria-label="${shown.length} scores in the order played, from ${shown[0].score} to ${shown.at(-1).score}">${grid}${dots}${line(thirty, "a30")}${line(seven, "a7")}</svg><figcaption><span class="kd">Each game</span>${key}</figcaption></figure>`;
+  }
+  function distributionChart(counts, you, average, median2) {
+    if (!counts.size) return "";
+    const size = 5, height = 178, base = height - 24, top = 40;
+    const values = [...counts.keys(), you, ...average === null ? [] : [average]];
+    let low = Math.floor(Math.min(...values) / size) * size, high = Math.floor(Math.max(...values) / size) * size + size;
+    if (high - low < 30) {
+      low = Math.max(0, low - 10);
+      high = Math.max(high, low + 30);
+    }
+    const bars = /* @__PURE__ */ new Map();
+    for (const [s, n] of counts) {
+      const b = Math.floor(s / size) * size;
+      bars.set(b, (bars.get(b) ?? 0) + n);
+    }
+    const tallest = Math.max(...bars.values());
+    const x = (v) => (v - low) / (high - low) * W;
+    let out = "";
+    for (let b = low; b < high; b += size) {
+      const h = (bars.get(b) ?? 0) / tallest * (base - top);
+      const mine = you >= b && you < b + size;
+      out += `<rect${mine ? ' class="mine"' : ""} x="${x(b) + 1}" width="${x(b + size) - x(b) - 2}" y="${base - h}" height="${h}" rx="2"/>`;
+      if (b % (high - low > 140 ? 40 : 20) === 0) out += `<text x="${x(b)}" y="${height - 6}" text-anchor="${b === low ? "start" : x(b) > W - 14 ? "end" : "middle"}">${b}</text>`;
+    }
+    const mid = x(you + 0.5), side = mid > W - 60 ? "end" : mid < 60 ? "start" : "middle";
+    return `<figure class="chart dist"><svg viewBox="0 0 ${W} ${height}" role="img" aria-label="Number of players at each score. You scored ${you}. The median is ${median2}.">${out}
+    <line class="median" x1="${x(median2 + 0.5)}" x2="${x(median2 + 0.5)}" y1="${top}" y2="${base}"/>
+    ${average === null ? "" : `<line class="avg" x1="${x(average + 0.5)}" x2="${x(average + 0.5)}" y1="${base}" y2="${base + 9}"/>`}
+    <line class="you" x1="${mid}" x2="${mid}" y1="24" y2="${base}"/><text class="you" x="${mid}" y="16" text-anchor="${side}">You ${you}</text></svg>
+    <figcaption><span class="kmed">Median ${median2}</span>${average === null ? "" : `<span class="kavg">Your average ${average}</span>`}</figcaption></figure>`;
+  }
+
+  // src/app/dom.ts
+  function el(root2, selector) {
+    const found = root2.querySelector(selector);
+    if (!found) throw new Error(`Missing ${selector}`);
+    return found;
+  }
+  var calmMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var markClass = (count2) => count2 > 1 ? "two" : count2 === 1 ? "one" : "";
+  var stripHtml = (perSecond, label) => `<div class="strip" role="img" aria-label="${label}">${perSecond.map((n) => `<i class="${markClass(n)}"></i>`).join("")}</div>`;
+  var opSign = (op) => op === "-" ? "−" : op;
+
+  // src/app/storage.ts
+  var memory = /* @__PURE__ */ new Map();
+  function read(key, fallback) {
+    let raw;
+    try {
+      raw = localStorage.getItem(key);
+    } catch {
+    }
+    raw ??= memory.get(key);
+    if (!raw) return fallback;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+  function write(key, value) {
+    const raw = JSON.stringify(value);
+    memory.set(key, raw);
+    try {
+      localStorage.setItem(key, raw);
+    } catch {
+    }
+  }
+  var questionsVersion = (r) => r.questions ?? 1;
+  var PRACTICE_KEPT = 2e3;
+  var store = {
+    rounds: (kind) => read(`${EDITION.store}.${kind}`, []),
+    /** Rounds that may be averaged and compared: one kind, with rules and questions that score alike.
+     *  A round that was started always counts, even at zero. A day that was never started is simply absent. */
+    history: (kind) => store.rounds(kind).filter((r) => COMPARABLE_RULES.includes(r.rules) && COMPARABLE_QUESTIONS.includes(questionsVersion(r))),
+    /** Ranked and practice results are never mixed. One ranked result a day. */
+    add(round) {
+      const all = store.rounds(round.kind);
+      if (round.kind === "daily" && all.some((r) => r.day === round.day)) return false;
+      all.push(round);
+      write(`${EDITION.store}.${round.kind}`, round.kind === "practice" ? all.slice(-PRACTICE_KEPT) : all);
+      return true;
+    },
+    active: () => read(`${EDITION.store}.active`, null),
+    setActive: (round) => write(`${EDITION.store}.active`, round),
+    /** Today's totals from the score counter: how many players got each score. */
+    totals: () => read(`${EDITION.store}.totals`, null),
+    setTotals: (t) => write(`${EDITION.store}.totals`, t),
+    testCounter: () => read(`${EDITION.store}.testCounter`, false),
+    autoClear: () => read(`${EDITION.store}.autoClear`, true),
+    setAutoClear: (on2) => write(`${EDITION.store}.autoClear`, on2),
+    race: () => read(`${EDITION.store}.race`, true),
+    setRace: (on2) => write(`${EDITION.store}.race`, on2),
+    raceExplained: () => read(`${EDITION.store}.raceExplained`, false),
+    setRaceExplained: () => write(`${EDITION.store}.raceExplained`, true),
+    /** Decides this player's order inside each group of 8. */
+    player() {
+      let id = read(`${EDITION.store}.player`, "");
+      if (!id) write(`${EDITION.store}.player`, id = randomId());
+      return id;
+    }
+  };
+  var randomId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+  // src/app/everyone.ts
+  var COUNTER = `https://menybsnbessddvedazqh.supabase.co/rest/v1/rpc/${EDITION.counter}`;
+  var KEY = "sb_publishable_PSUsHBpeDdBt0ng8GS4Rgg_17y-qc6f";
+  var isLive = () => location.protocol === "https:" || store.testCounter();
+  var isPairs = (v) => Array.isArray(v) && v.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => Number.isInteger(n) && n >= 0));
+  async function count(round) {
+    if (!isLive()) return;
+    try {
+      const reply = await fetch(COUNTER, {
+        method: "POST",
+        headers: { apikey: KEY, "content-type": "application/json" },
+        signal: AbortSignal.timeout(8e3),
+        body: JSON.stringify({ p_day: round.day, p_player: store.player(), p_score: round.score })
+      });
+      const pairs = reply.ok ? await reply.json() : null;
+      if (isPairs(pairs)) store.setTotals({ day: round.day, pairs });
+    } catch {
+    }
+  }
+  var totals = (day) => {
+    const kept = store.totals();
+    return new Map(kept?.day === day ? kept.pairs : []);
+  };
+  function betterThan(round) {
+    const s = standing(totals(round.day), round.score);
+    return s && s.betterThan > 0 ? `Better than ${s.betterThan}% of players` : "";
+  }
+  function everyoneHtml(round, average) {
+    const counts = totals(round.day), s = standing(counts, round.score);
+    return `<h2>${betterThan(round) || "Everyone today"}</h2>${s && s.players >= PLAYERS_FOR_CURVE ? distributionChart(counts, round.score, average, s.median) : '<p class="soon">Chart coming soon</p>'}`;
+  }
+
+  // src/app/share.ts
+  async function send(button, text) {
+    if (matchMedia("(pointer: coarse)").matches && navigator.share) {
+      try {
+        return await navigator.share({ text });
+      } catch (e) {
+        if (e.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      const name = button.textContent;
+      button.textContent = "Copied";
+      setTimeout(() => {
+        button.textContent = name;
+      }, 1800);
+    } catch {
+      if (button.nextElementSibling?.matches(".message")) return;
+      const box = document.createElement("pre");
+      box.className = "message";
+      box.textContent = text;
+      button.after(box);
+    }
+  }
+  var pageLink = () => location.origin + location.pathname;
+  var onShare = (button, text) => button?.addEventListener("click", () => {
+    void send(button, text());
+  });
+
+  // src/app/ui.ts
+  var plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
+  var signed = (n) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}`;
+  function countdown(ms) {
+    const m = Math.ceil(ms / 6e4);
+    return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+  }
+  var facts = (items) => `<dl class="facts">${items.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
+  var tabs = (id, names, on2) => `<div class="tabs" id="${id}" role="group">${names.map((n, i) => `<button data-tab="${i}" aria-pressed="${i === on2}">${n}</button>`).join("")}</div>`;
+  var byKeyboard = false;
+  addEventListener("keydown", () => {
+    byKeyboard = true;
+  }, true);
+  addEventListener("pointerdown", () => {
+    byKeyboard = false;
+  }, true);
+  function focusMain(root2) {
+    if (byKeyboard) root2.querySelector(".main")?.focus({ preventScroll: true });
+  }
+
+  // src/app/home.ts
+  var setting = (id, name, on2, whenOn, whenOff) => `<label class="switch"><span><b>${name}</b><small class="on">${whenOn}</small><small class="off">${whenOff}</small></span><input type="checkbox" id="${id}" ${on2 ? "checked" : ""}><span class="state" aria-hidden="true"><i class="on">On</i><i class="off">Off</i></span></label>`;
+  function homeScreen(root2, today, go) {
+    const now = Date.now(), daily = store.history("daily"), scores = daily.map((r) => r.score);
+    const streak = dayStreak(daily.map((r) => r.day), utcDay(now));
+    const isNew = !scores.length;
+    root2.innerHTML = `
+  <main class="home">
+    <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ""}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
+    <p class="round">Round ${roundNumber(now)}</p>
+    <h1>${today ? today.score : "120"}</h1>
+    <p class="lead">${today ? "today" : "seconds. Max sums"}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ""}
+    ${stripHtml(new Array(120).fill(0), "One mark for each of the 120 seconds")}
+    ${today ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button></div>' : '<button class="main" id="go">Play today</button><button class="second" id="practice">Practice</button>'}
+    <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? "Free. No sign-up" : "1 go a day"}</p>
+    ${isNew ? "" : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ""}${facts([[scores.length < 30 ? "Average so far" : "30-game average", mean(scores.slice(-30)).toFixed(1)], ["Best", Math.max(...scores)], ["Played", scores.length]])}${today ? "" : '<button class="link" id="progress">Progress</button>'}</section>`}
+    <p class="note foot">History on this device. Score sent anonymously</p>
+    <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">
+      <h2 id="sheet-title">Settings</h2>
+      ${setting("clear", "Clear wrong answers", store.autoClear(), "Flash red, vanish", "Stay red until deleted")}
+      ${setting("race", "Race your average", store.race(), "Track shown", "Track hidden")}
+      <button class="second" value="done">Done</button>
+    </form></dialog>
+  </main>`;
+    const sheet = el(root2, "#sheet");
+    const on2 = (id, run) => root2.querySelector(id)?.addEventListener("click", run);
+    on2("#go", () => today ? go.progress() : go.start("daily"));
+    if (today) {
+      onShare(root2.querySelector("#share"), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink(), [betterThan(today)].filter(Boolean)));
+      const better = el(root2, "#better");
+      void count(today).then(() => {
+        better.textContent = betterThan(today);
+      });
+    }
+    on2("#practice", () => go.start("practice"));
+    on2("#progress", go.progress);
+    on2("#settings", () => sheet.showModal());
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet) sheet.close();
+    });
+    el(root2, "#clear").addEventListener("change", (e) => store.setAutoClear(e.target.checked));
+    el(root2, "#race").addEventListener("change", (e) => store.setRace(e.target.checked));
+    scrollTo(0, 0);
+    focusMain(root2);
+  }
+  function raceIntro(root2, rounds, start2) {
+    root2.innerHTML = `
+  <main class="intro">
+    <h1>Race yourself</h1>
+    <div class="race demo"><div class="track"><i id="usual" style="left:46%"></i><i id="me" style="left:60%"></i></div><span id="gap" class="up">3 ahead</span></div>
+    <ul><li><i class="dot me"></i>You</li><li><i class="dot usual"></i>Your average${rounds < 7 ? ` so far` : ""}</li><li><i class="dot end"></i>Your best</li></ul>
+    <button class="main" id="ready">Start</button>
+    <p class="note">Turn off in settings</p>
+  </main>`;
+    el(root2, "#ready").addEventListener("click", start2);
+    focusMain(root2);
+  }
+
+  // src/app/clock.ts
+  function createClock(startedAt) {
+    const origin = performance.now() - (Date.now() - startedAt);
+    let asleep = 0, hiddenWall = 0, hiddenPerf = 0;
+    const onChange = () => {
+      if (document.hidden) {
+        hiddenWall = Date.now();
+        hiddenPerf = performance.now();
+      } else if (hiddenWall) {
+        asleep += Math.max(0, Date.now() - hiddenWall - (performance.now() - hiddenPerf));
+        hiddenWall = 0;
+      }
+    };
+    document.addEventListener("visibilitychange", onChange);
+    return {
+      elapsed: () => performance.now() - origin + asleep,
+      stop: () => document.removeEventListener("visibilitychange", onChange)
+    };
+  }
+
+  // src/app/play.ts
+  function questionsFor(round) {
+    return orderForPlayer(createRound(round.seed), `${round.seed}:${store.player()}`);
+  }
+  function finish(round) {
+    const result = summarise(questionsFor(round), round.entries);
+    const input = !round.taps ? "keyboard" : !round.keys ? "touch" : "mixed";
+    const saved = {
+      kind: round.kind,
+      day: round.day,
+      finishedAt: Date.now(),
+      score: result.score,
+      misses: result.misses,
+      longestRun: result.longestRun,
+      sections: [...result.sections],
+      autoClear: round.autoClear,
+      input,
+      rules: round.rules,
+      questions: questionsVersion(round)
+    };
+    store.setActive(null);
+    store.add(saved);
+    return { saved, result };
+  }
+  var RUN_SHOWN_FROM = 5;
+  var rivals = (kind) => store.history(kind).slice(-30);
+  var KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Clear", "0", "Delete"];
+  function playScreen(root2, round, resuming, done, quit) {
+    let questions = questionsFor(round);
+    const past = store.race() ? rivals(round.kind) : [], pace = past.map((r) => r.sections);
+    const best = Math.max(0, ...(past.length ? store.history(round.kind) : []).map((r) => r.score));
+    root2.innerHTML = `
+  <main class="play">
+    <div class="hud">
+      <div><span class="small">Seconds left</span><b id="left">120</b></div>
+      <button class="quit" id="quit">${round.kind === "practice" ? "Quit" : "Cancel"}</button>
+      <div class="right"><span class="small">Correct</span><b id="score">0</b></div>
+    </div>
+    ${stripHtml(new Array(120).fill(0), "Time passing, with a tall mark for each answer")}
+    ${best ? `<div class="race"><div class="track"><i id="usual"></i><i id="me"></i></div><span id="gap"></span></div>` : ""}
+    <div class="stage">
+      <div class="run" id="run"></div>
+      <div class="sum" id="sum" aria-live="assertive"></div>
+      <div class="equals" aria-hidden="true">=</div>
+      <div class="answer" id="answer"><span id="typed"></span><span id="wrong" aria-hidden="true"></span></div>
+    </div>
+    <div class="pad">${KEYS.map((k) => `<button data-key="${k}"${k.length > 1 ? ' class="word"' : ""}>${k}</button>`).join("")}</div>
+  </main>`;
+    const left = el(root2, "#left"), score = el(root2, "#score"), sum = el(root2, "#sum");
+    const answer = el(root2, "#answer"), typed = el(root2, "#typed"), wrong = el(root2, "#wrong"), pad = el(root2, ".pad");
+    const me = root2.querySelector("#me"), usual = root2.querySelector("#usual"), gap = root2.querySelector("#gap");
+    const run = el(root2, "#run");
+    const marks = [...root2.querySelectorAll(".strip i")];
+    const perSecond = new Array(120).fill(0);
+    let game = resuming ? replay(questions, round.entries, round.autoClear) : createGame(questions, round.autoClear);
+    let clock = null;
+    let wrongFlash = null;
+    let frame = 0, timer = 0, shownLeft = -1, reached = 0, ended = false;
+    function show2() {
+      const q = game.questions[game.index];
+      const text = q ? `${q.left} ${opSign(q.op)} ${q.right}` : "";
+      if (sum.textContent !== text) sum.textContent = text;
+      typed.textContent = game.input;
+      const full = !!q && game.input.length >= String(q.answer).length;
+      answer.classList.toggle("bad", full);
+      score.textContent = String(game.index);
+      run.textContent = game.run >= RUN_SHOWN_FROM ? `${game.run} in a row` : "";
+      run.classList.toggle("hot", game.run >= 10);
+      race();
+    }
+    function race() {
+      if (!me || !usual || !gap) return;
+      const expected = usualBy(clock ? clock.elapsed() : 0, pace);
+      me.style.left = `${Math.min(1, game.index / best) * 100}%`;
+      usual.style.left = `${Math.min(1, expected / best) * 100}%`;
+      const lead = game.index - Math.round(expected);
+      const text = game.index > best ? `Best +${game.index - best}` : lead === 0 ? "Level" : `${Math.abs(lead)} ${lead > 0 ? "ahead" : "behind"}`;
+      if (gap.textContent !== text) gap.textContent = text;
+      gap.className = lead > 0 || game.index > best ? "up" : "";
+      me.parentElement.classList.toggle("beaten", game.index > best);
+    }
+    function mark(at) {
+      const s = Math.floor(at / 1e3);
+      perSecond[s]++;
+      marks[s].className = `past ${markClass(perSecond[s])}`;
+    }
+    function act(change, touch) {
+      if (!clock || ended) return;
+      const at = Math.floor(clock.elapsed()), before2 = game;
+      if (at >= ROUND_MS) return;
+      game = change(game, at);
+      if (game === before2) return;
+      if (touch) round.taps++;
+      else round.keys++;
+      wrongFlash?.cancel();
+      if (game.entries.length > before2.entries.length) {
+        round.entries = [...game.entries];
+        store.setActive(round);
+        if (game.index > before2.index) {
+          mark(at);
+          flash(true, "");
+          if (game.run % 10 === 0 && !calmMotion()) run.animate([{ transform: "scale(1.35)" }, {}], { duration: 260, easing: "ease-out" });
+        } else if (game.autoClear) flash(false, String(game.entries.at(-1).value));
+      }
+      show2();
+    }
+    function flash(right, value) {
+      if (right) {
+        wrong.textContent = "";
+        if (!calmMotion()) answer.animate([{ borderColor: "#fff", transform: "scaleX(1.06)" }, {}], { duration: 160, easing: "ease-out" });
+        return;
+      }
+      wrong.textContent = value;
+      const shake = calmMotion() ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: "translateX(-9px)" }, { opacity: 1, transform: "translateX(9px)" }, { opacity: 1, transform: "translateX(-5px)" }, { opacity: 0, transform: "none" }];
+      wrongFlash = wrong.animate(shake, { duration: 380 });
+      answer.animate([{ borderColor: "var(--red)", backgroundColor: "rgb(255 93 108 / .22)" }, {}], { duration: 380, easing: "ease-out" });
+    }
+    function tick() {
+      if (!clock) return;
+      const at = clock.elapsed();
+      const seconds = Math.max(0, Math.ceil((ROUND_MS - at) / 1e3));
+      if (seconds !== shownLeft) {
+        left.textContent = String(shownLeft = seconds);
+        left.classList.toggle("late", seconds <= 10);
+        for (const now = Math.min(120, Math.floor(at / 1e3)); reached < now; reached++) marks[reached].classList.add("past");
+        race();
+      }
+      root2.firstElementChild.classList.toggle("paused", isPaused(game, at));
+      if (at >= ROUND_MS) return end();
+      frame = requestAnimationFrame(tick);
+    }
+    function end() {
+      ended = true;
+      clock?.stop();
+      root2.firstElementChild.classList.add("over");
+      sum.textContent = "Time";
+      typed.textContent = "";
+      timer = window.setTimeout(() => done(finish(round)), 900);
+    }
+    function claim() {
+      if (store.active()) return false;
+      round.startedAt = Date.now();
+      round.day = utcDay(round.startedAt);
+      if (round.kind === "daily") {
+        if (store.rounds("daily").some((r) => r.day === round.day)) return false;
+        round.seed = dailySeed(round.day);
+        questions = questionsFor(round);
+        game = createGame(questions, round.autoClear);
+      }
+      store.setActive(round);
+      return true;
+    }
+    function begin() {
+      clock = createClock(round.startedAt);
+      if (round.kind === "daily") root2.querySelector("#quit")?.remove();
+      for (const a of summarise(questions, game.entries).answered) mark(a.at);
+      show2();
+      tick();
+    }
+    function countdown2(n) {
+      if (n === 0) return claim() ? begin() : quit();
+      sum.textContent = String(n);
+      if (round.kind === "daily") run.textContent = "1 go today";
+      timer = window.setTimeout(() => countdown2(n - 1), 700);
+    }
+    function press(key, touch) {
+      if (/^\d$/.test(key)) act((g, at) => pressDigit(g, Number(key), at), touch);
+      else if (key === "Delete") act(pressDelete, touch);
+      else act(pressClear, touch);
+    }
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const digit = /^Numpad\d$/.test(e.code) ? e.code.slice(-1) : e.key;
+      if (/^\d$/.test(digit)) press(digit, false);
+      else if (e.key === "Backspace") press("Delete", false);
+      else if (e.key === "Delete") press("Clear", false);
+      else return;
+      e.preventDefault();
+    };
+    const onPad = (e) => {
+      const button = e.target.closest("[data-key]");
+      if (!button) return;
+      e.preventDefault();
+      press(button.dataset.key, true);
+      button.classList.add("down");
+      window.setTimeout(() => button.classList.remove("down"), 90);
+    };
+    const onPadClick = (e) => {
+      const button = e.target.closest("[data-key]");
+      if (button && e.detail === 0) press(button.dataset.key, true);
+    };
+    window.addEventListener("keydown", onKey);
+    pad.addEventListener("pointerdown", onPad);
+    pad.addEventListener("click", onPadClick);
+    root2.querySelector("#quit")?.addEventListener("click", () => {
+      if (ended) return;
+      if (clock) store.setActive(null);
+      quit();
+    });
+    if (resuming) begin();
+    else countdown2(3);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      clock?.stop();
+      window.removeEventListener("keydown", onKey);
+    };
+  }
+
+  // src/app/progress.ts
+  var PERIODS = [["30 games", 30], ["90 games", 90], ["All games", Infinity]];
+  var KINDS = ["daily", "practice"];
+  function progressScreen(root2, home2, kind = 0, period = 0) {
+    const which = KINDS[kind], rounds = store.history(which), scores = rounds.map((r) => r.score);
+    const gained = improvement(scores), range = usualRange(scores), days = store.history("daily").map((r) => r.day);
+    const last = scores.slice(-30), last7 = scores.slice(-7);
+    const change = gained && Math.round(gained.points * 10) / 10;
+    const headline = !scores.length ? `No ${which} rounds yet` : change === null ? plural(scores.length, `${which} round`) : Math.abs(change) < 2 ? "Level" : change > 0 ? `Up ${change}` : `Down ${-change}`;
+    const detail = !scores.length ? "" : gained ? `Last 7 rounds vs first 7${gained.percent === null ? "" : `: ${signed(Math.round(gained.percent))}%`}` : `Improvement shows in ${plural(14 - scores.length, "round")}`;
+    root2.innerHTML = `
+  <main class="progress">
+    <header><strong>Progress</strong><button class="link" id="back">Done</button></header>
+    ${tabs("kind", ["Daily rounds", "Practice"], kind)}
+    <h1>${headline}</h1><p class="note left">${detail}</p>
+    ${scores.length ? `
+    ${scores.length > 30 ? tabs("period", PERIODS.map(([n]) => n), period) : ""}
+    ${historyChart(rounds, { show: PERIODS[period][1], height: 240, byDate: which === "daily" })}
+    <p class="note left">${[which === "daily" ? "Gap = missed day" : "", scores.length < 7 ? "7-game average from round 7" : scores.length < 30 ? "30-game average from round 30" : ""].filter(Boolean).join(". ")}</p>
+    <section><h2>Now</h2>${facts([[last7.length < 7 ? "Average so far" : "7-game average", mean(last7).toFixed(1)], [last.length < 30 ? `Average of ${last.length}` : "30-game average", mean(last).toFixed(1)], ...which === "daily" ? [["Days running", dayStreak(days, utcDay(Date.now()))]] : []])}</section>
+    <section><h2>All time</h2>${facts([["Best", Math.max(...scores)], ["Played", scores.length], which === "daily" ? ["Longest streak", longestDayStreak(days)] : ["Longest run", Math.max(0, ...rounds.map((r) => r.longestRun ?? 0))]])}</section>
+    <section><h2>Your range</h2><p class="${range ? "" : "note left"}">${range ? `Last ${last.length} rounds, mostly <b>${range[0]}</b> to <b>${range[1]}</b>` : `Shows in ${plural(10 - scores.length, "round")}`}</p></section>` : ""}
+  </main>`;
+    el(root2, "#back").addEventListener("click", home2);
+    const onTab = (id, run) => root2.querySelector(id)?.addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-tab]");
+      if (tab) run(Number(tab.dataset.tab));
+    });
+    onTab("#kind", (i) => progressScreen(root2, home2, i, period));
+    onTab("#period", (i) => progressScreen(root2, home2, kind, i));
+  }
+
+  // src/app/results.ts
+  var NAMES = { "+": "Addition", "-": "Subtraction", "×": "Multiplication", "÷": "Division" };
+  function comparison(score, before2) {
+    if (!score) return '<b class="below">None right</b><small>Counts as 0</small>';
+    if (!before2.length) return "<b>First score</b><small>Now beat it</small>";
+    const scores = before2.map((r) => r.score), best = Math.max(...scores);
+    const gap = Math.round(score - mean(scores.slice(-30)));
+    const average = before2.length < 30 ? "average so far" : "30-game average";
+    const first = gap === 0 ? `Level with ${average}` : `${Math.abs(gap)} ${gap > 0 ? "above" : "below"} ${average}`;
+    const second = score > best ? `<em>New best, +${score - best}</em>` : score === best ? "Equals best" : `Best ${best}`;
+    return `<b class="${gap < 0 ? "below" : ""}">${first}</b><small>${second}</small>`;
+  }
+  var AXIS2 = `<div class="axis" role="img" aria-label="0 to 2 minutes, 20 seconds a block">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i${i % 3 ? "" : ' class="minute"'} style="left:${i / 6 * 100}%"></i>`).join("")}<span>0</span><span>1 min</span><span>2 min</span></div>`;
+  function sections(now, before2) {
+    const gaps = paceGaps(now, before2.map((r) => r.sections));
+    const cells = now.map((n, i) => {
+      const gap = gaps[i];
+      const look = paceOf(gap);
+      return `<li class="${look}"><b>${n}<em>${signed(gap)}</em></b></li>`;
+    }).join("");
+    return `<section class="pace"><h2>Correct answers</h2><ol class="sections">${cells}</ol>${AXIS2}<p class="note">+/− vs your ${before2.length ? "average" : "pace this round"}</p></section>`;
+  }
+  var REPLAY_MS = 1500;
+  function reveal(root2, { result }, before2) {
+    const main = el(root2, ".result"), number = el(root2, "#total"), live = el(root2, "#live");
+    const marks = [...root2.querySelectorAll(".strip i")];
+    const scores = before2.map((r) => r.score);
+    const average = scores.length ? mean(scores.slice(-30)) : Infinity, best = scores.length ? Math.max(...scores) : Infinity;
+    let frame = 0, began = 0, second = 0, count2 = 0;
+    const finish2 = () => {
+      cancelAnimationFrame(frame);
+      main.removeEventListener("pointerdown", finish2);
+      window.removeEventListener("keydown", finish2);
+      marks.forEach((m, i) => {
+        m.className = markClass(result.perSecond[i]);
+      });
+      number.textContent = String(result.score);
+      main.classList.remove("revealing");
+      focusMain(root2);
+    };
+    if (calmMotion() || !result.score) {
+      finish2();
+      return () => {
+      };
+    }
+    marks.forEach((m) => {
+      m.className = "";
+    });
+    number.textContent = "0";
+    main.classList.add("revealing");
+    const step = (now) => {
+      began ||= now;
+      const reached = Math.min(marks.length, Math.floor((now - began) / REPLAY_MS * marks.length));
+      for (; second < reached; second++) {
+        count2 += result.perSecond[second];
+        marks[second].className = markClass(result.perSecond[second]);
+      }
+      number.textContent = String(count2);
+      const text = count2 > best ? "Past best" : count2 > average ? "Past average" : "";
+      if (live.textContent !== text) live.textContent = text;
+      if (reached < marks.length) frame = requestAnimationFrame(step);
+      else finish2();
+    };
+    frame = requestAnimationFrame(step);
+    main.addEventListener("pointerdown", finish2);
+    window.addEventListener("keydown", finish2);
+    return finish2;
+  }
+  function resultScreen(root2, { saved, result }, before2, go) {
+    const daily = saved.kind === "daily";
+    const ops = secondsByOperation(result.answered), longest = Math.max(...ops.map((o) => o.seconds), 0.1);
+    const slow = result.answered.length >= 6 ? slowest(result.answered) : [];
+    const history = [...before2, saved];
+    const usual = before2.length ? Math.round(mean(before2.slice(-30).map((r) => r.score))) : null;
+    const bestRun = Math.max(result.longestRun, ...before2.map((r) => r.longestRun ?? 0));
+    root2.innerHTML = `
+  <main class="result">
+    <header>${brand}<span>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : "Practice"}</span></header>
+    <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved.score, before2)}</p><b id="live" aria-hidden="true"></b></div></div>
+    ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
+    <div class="later">
+      ${history.length > 1 ? `<section><h2>${daily ? "Daily" : "Practice"} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ""}
+      <div class="actions">${daily ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="progress">Progress</button><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div>' : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="home">Done</button></div>'}</div>
+      ${daily ? `<section id="everyone">${everyoneHtml(saved, usual)}</section>` : ""}
+      ${sections(result.sections, before2)}
+      ${facts([["Longest run", result.longestRun], ["Best run ever", bestRun], ["Wrong", saved.misses]])}
+      ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) => `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? "slow" : ""}" style="width:${o.seconds / longest * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join("")}</ul></section>` : ""}
+      ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}
+    </div>
+  </main>`;
+    onShare(root2.querySelector("#share"), () => shareText(saved, before2, pageLink(), [betterThan(saved)].filter(Boolean)));
+    const everyone = root2.querySelector("#everyone");
+    if (everyone) void count(saved).then(() => {
+      everyone.innerHTML = everyoneHtml(saved, usual);
+    });
+    el(root2, "#again").addEventListener("click", go.practise);
+    root2.querySelector("#progress")?.addEventListener("click", go.progress);
+    el(root2, "#home").addEventListener("click", go.home);
+    scrollTo(0, 0);
+    return reveal(root2, { saved, result }, before2);
+  }
+
+  // src/app/animals.gen.ts
+  var ART = { "tiger": '<svg viewBox="0 4 300 152" style="display:block;aspect-ratio:300/152;"><mask id="q1" maskUnits="userSpaceOnUse" x="0" y="4" width="300" height="152"><g fill="#fff"><path d="M4 53C3.6 50.5 5.4 48.5 8 47C12.6 44.3 21.1 42.3 28 39C34.9 35.7 39.0 32.7 44 30C48.2 27.8 51.7 28.1 54 25C56.3 21.9 54.7 17.1 56 14C57.2 11.3 58.9 9.2 61 9C63.1 8.8 65.4 10.4 67 13C68.7 15.9 67.0 20.3 70 24C73.3 28.0 77.4 31.1 84 34C90.9 37.1 96.4 39.1 106 40C116.7 41.0 127.3 38.6 140 39C152.7 39.4 160.9 39.7 172 42C183.1 44.3 189.6 47.0 198 51C206.2 54.9 208.0 58.7 216 63C225.2 68.0 234.5 71.8 246 77C257.5 82.2 266.4 85.4 276 90C284.7 94.2 292.4 97.9 296 101C297.6 102.4 297.2 106.0 295 106C290.0 106.0 280.4 103.7 270 101C259.5 98.3 250.0 94.9 240 92C230.8 89.3 223.6 85.2 218 86C212.9 86.7 212.9 91.8 211 96C209.1 100.2 206.8 103.0 208 108C209.2 113.0 216.2 116.6 217 122C217.8 127.4 213.3 131.0 212 136C210.7 141.0 211.3 144.9 210 148C208.9 150.5 207.6 151.5 205 152C201.2 152.8 193.1 153.0 190 152C187.9 151.4 187.6 148.7 189 147C190.7 144.9 196.7 144.8 199 141C201.3 137.2 202.7 132.2 201 127C199.3 121.8 194.6 118.6 190 114C185.4 109.4 181.2 107.6 177 103C172.8 98.4 174.3 92.1 168 90C160.9 87.7 150.0 90.6 140 91C130.0 91.4 121.6 89.5 116 92C111.0 94.2 111.6 98.6 111 104C110.2 110.5 112.0 118.0 112 126C112.0 134.1 112.2 141.0 111 146C110.3 149.2 109.1 151.0 106 152C102.4 153.2 94.9 153.0 92 152C90.0 151.3 89.8 148.8 91 147C92.3 144.9 97.9 145.1 99 141C100.3 135.8 99.3 127.5 98 120C96.7 112.5 95.5 108.3 92 102C88.5 95.7 85.0 93.1 80 87C75.0 80.9 71.0 74.6 66 70C61.7 66.0 59.7 64.4 54 63C47.9 61.5 42.4 62.6 34 62C25.6 61.4 15.8 61.7 10 60C6.3 58.9 4.4 55.5 4 53Z"/><path d="M112 88C112.0 88.0 128.0 90.0 128 90C128.0 90.0 123.2 99.1 124 106C124.8 112.9 129.7 118.9 132 126C134.3 133.0 135.8 138.4 136 143C136.1 146.2 136.0 148.8 133 150C129.7 151.3 121.9 151.0 119 150C117.0 149.3 116.9 146.8 118 145C119.2 143.1 125.0 143.6 125 140C125.0 135.6 120.3 128.5 118 122C115.7 115.5 114.2 112.5 113 106C111.8 99.5 112.0 88.0 112 88Z"/><path d="M160 88C160.0 88.0 184.0 96.0 184 96C184.0 96.0 180.7 106.6 178 112C175.3 117.4 171.9 118.6 170 124C168.1 129.4 169.0 135.0 168 140C167.2 144.3 168.4 148.1 165 150C161.6 151.9 153.1 151.0 150 150C147.9 149.4 147.8 146.8 149 145C150.3 143.1 155.6 143.7 157 140C158.7 135.6 157.0 128.5 158 122C159.0 115.5 161.6 112.5 162 106C162.4 99.5 160.0 88.0 160 88Z"/></g><g fill="#000"><path d="M114.75 34L121.25 35Q120.25 48.0 113.0 56Q113.75 47.2 114.75 34Z"/><path d="M124.35 33L130.85 34Q129.85 49.0 122.6 59Q123.35 48.0 124.35 33Z"/><path d="M133.95 33L140.45 34Q139.45 51.5 132.2 64Q132.95 50.25 133.95 33Z"/><path d="M143.55 34L150.05 35Q149.05 55.0 141.8 70Q142.55 53.5 143.55 34Z"/><path d="M153.15 35L159.65 36Q158.65 58.0 151.4 75Q152.15 56.3 153.15 35Z"/><path d="M162.75 37L169.25 38Q168.25 61.5 161.0 80Q161.75 59.650000000000006 162.75 37Z"/><path d="M172.35 40L178.85 41Q177.85 65.0 170.6 84Q171.35 63.1 172.35 40Z"/><path d="M181.95 44L188.45 45Q187.45 67.0 180.2 84Q180.95 65.3 181.95 44Z"/><path d="M191.55 50L198.05 51Q197.05 69.0 189.8 82Q190.55 67.7 191.55 50Z"/><path d="M201.14999999999998 57L207.64999999999998 58Q206.64999999999998 71.5 199.39999999999998 80Q200.14999999999998 70.65 201.14999999999998 57Z"/><path d="M210.75 63L217.25 64Q216.25 75.0 209.0 81Q209.75 74.4 210.75 63Z"/><path d="M13 54Q32 55 47 50" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/><path d="M38 40l8-3-1 5z"/><path d="M112 92L113 112M178 101Q170 96 170 88" fill="none" stroke="#000" stroke-width="2.6"/></g><g fill="#fff"></g></mask><g mask="url(#q1)"><rect x="0" y="4" width="300" height="152" fill="#0A0806"/></g></svg>', "bear": '<svg viewBox="-26 -16 388 286" style="display:block;aspect-ratio:388/286;"><mask id="q2" maskUnits="userSpaceOnUse" x="-26" y="-16" width="388" height="286"><g fill="#fff"><path d="M150 92C159.3 77.4 165.7 72.0 178 62C190.3 52.0 200.6 45.4 214 40C227.4 34.6 236.1 32.5 248 34C259.9 35.5 268.7 40.0 276 48C283.3 56.0 286.4 64.5 286 76C285.6 87.5 281.3 96.9 274 108C266.7 119.1 259.5 124.8 248 134C236.5 143.2 227.4 149.1 214 156C200.6 162.9 191.0 167.3 178 170C165.0 172.7 155.6 175.8 146 170C136.4 164.2 127.2 154.7 128 140C128.8 125.0 140.4 107.0 150 92Z"/><path d="M262 40C264.7 30.4 275.6 26.1 284 20C292.4 13.9 298.7 9.5 306 8C312.8 6.6 318.9 8.6 322 12C325.1 15.4 325.2 21.0 322 26C318.6 31.4 310.1 33.1 304 40C297.9 46.9 296.5 56.2 290 62C283.5 67.8 275.4 74.2 270 70C264.6 65.8 259.3 49.6 262 40Z"/><path d="M272 86C279.7 81.0 288.4 88.2 298 92C307.6 95.8 315.1 100.2 322 106C328.5 111.4 333.6 116.6 334 122C334.4 127.4 329.4 132.8 324 134C318.6 135.2 313.4 131.0 306 128C298.3 124.9 293.2 119.9 284 118C274.8 116.1 260.3 124.1 258 118C255.7 111.9 264.3 91.0 272 86Z"/><path d="M148 120C157.6 121.9 166.6 138.1 170 150C173.4 161.9 171.4 170.5 166 182C160.6 193.5 152.3 200.4 142 210C131.7 219.6 122.3 226.2 112 232C102.7 237.2 94.5 240.8 88 240C81.5 239.2 77.6 233.4 78 228C78.4 222.6 84.0 218.0 90 212C96.5 205.5 105.1 202.1 112 194C118.9 185.9 124.5 180.3 126 170C127.5 159.7 115.8 149.6 120 140C124.2 130.4 138.4 118.1 148 120Z"/><path d="M96 150C88.7 145.4 80.0 155.0 70 160C60.0 165.0 52.8 171.4 44 176C35.9 180.2 30.9 183.6 24 184C17.1 184.4 11.8 176.5 8 178C4.2 179.5 2.1 186.6 4 192C5.9 197.4 10.3 203.7 18 206C25.7 208.3 33.3 206.6 44 204C55.1 201.3 63.7 195.8 76 192C88.3 188.2 104.2 192.1 108 184C111.8 175.9 103.3 154.6 96 150Z"/><path d="M10.2 176.7Q-1.6 166.3 -15.2 167.9Q-2.1 174.1 5.8 183.3Z"/><path d="M5.7 184.1Q-11.7 179.0 -25.1 185.7Q-8.4 186.4 4.3 191.9Z"/><path d="M6.9 193.2Q-11.0 196.2 -20.0 208.2Q-4.8 201.5 9.1 200.8Z"/><path d="M15.2 202.1Q2.6 211.5 1.4 225.2Q10.1 213.7 20.8 207.9Z"/><path d="M81.1 222.2Q64.4 215.3 50.3 220.6Q66.8 223.0 78.9 229.8Z"/><path d="M79.4 230.0Q61.3 230.6 50.7 241.1Q66.7 236.7 80.6 238.0Z"/><path d="M85.8 236.7Q69.7 245.1 64.8 259.3Q77.3 248.2 90.2 243.3Z"/><path d="M94.6 235.9Q85.3 247.0 87.8 259.9Q93.0 247.6 101.4 240.1Z"/><path d="M321.5 13.9Q330.1 2.1 326.6 -10.6Q322.4 2.1 314.5 10.1Z"/><path d="M324.1 23.4Q338.4 16.8 342.5 3.7Q331.5 13.1 319.9 16.6Z"/><path d="M320.0 32.0Q333.2 34.0 342.0 25.0Q329.9 27.2 320.0 24.0Z"/><path d="M334.6 122.0Q349.1 121.9 357.3 111.7Q344.6 115.7 333.4 114.0Z"/><path d="M328.4 131.7Q341.8 139.8 355.0 135.8Q341.0 132.0 331.6 124.3Z"/><path d="M316.8 135.5Q323.4 147.1 335.9 148.5Q326.7 140.3 323.2 130.5Z"/><path d="M126 104C121.8 97.1 118.4 92.0 118 84C117.6 76.0 119.4 68.5 124 62C128.6 55.5 135.1 52.3 142 50C148.9 47.7 154.2 48.9 160 50C165.5 51.1 167.0 55.2 172 56C177.0 56.8 186.0 54.0 186 54C186.0 54.0 178.8 62.5 180 66C181.2 69.5 192.0 72.0 192 72C192.0 72.0 181.2 76.2 180 80C178.8 83.8 186.0 92.0 186 92C186.0 92.0 175.8 94.2 170 98C164.2 101.8 161.8 107.8 156 112C150.2 116.2 145.8 121.5 140 120C134.2 118.5 130.2 110.9 126 104Z"/><path d="M92 112C86.2 113.2 81.0 111.5 76 110C71.3 108.6 70.9 104.7 66 104C61.0 103.2 50.0 106.0 50 106C50.0 106.0 57.1 97.8 56 94C54.9 90.2 44.0 86.0 44 86C44.0 86.0 54.5 83.8 56 80C57.5 76.2 52.0 66.0 52 66C52.0 66.0 60.6 66.8 66 66C71.4 65.2 74.2 61.2 80 62C85.8 62.8 91.4 65.8 96 70C100.6 74.2 102.1 77.5 104 84C105.9 90.5 108.3 98.6 106 104C103.7 109.4 97.8 110.8 92 112Z"/><path d="M76 112C82.5 104.7 86.8 99.5 96 96C105.2 92.5 114.0 91.7 124 94C134.0 96.3 141.5 100.7 148 108C154.5 115.3 157.2 122.0 158 132C158.8 142.0 156.6 150.8 152 160C147.4 169.2 142.4 174.6 134 180C125.6 185.4 118.0 188.0 108 188C98.0 188.0 90.4 185.4 82 180C73.6 174.6 67.8 168.8 64 160C60.2 151.2 59.7 143.2 62 134C64.3 124.8 69.5 119.3 76 112Z"/></g><g fill="#000"><path d="M80 129L99 137Q92 143 82 138Z"/><path d="M142 125L122 135Q130 141 141 135Z"/><path d="M103 129Q111 122 119 128Q123 142 119 152Q111 158 104 152Q100 142 103 129Z"/><path d="M90 163Q111 168 133 160Q128 176 112 177Q96 177 90 163Z"/><path d="M158 112Q176 100 190 84" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M160 152Q172 140 172 122" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M262 104Q246 92 252 72" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/></g><g fill="#fff"><path d="M94 163L103 165L99 176Z"/><path d="M129 160.500L120 163L124 174Z"/></g></mask><g mask="url(#q2)"><rect x="-26" y="-16" width="388" height="286" fill="#0A0806"/></g></svg>', "kangaroo": '<svg width="100%" viewBox="14 -4 166 170"><mask id="old1" maskUnits="userSpaceOnUse" x="14" y="-4" width="166" height="170"><rect x="14" y="-4" width="166" height="170" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M84 128 C80 112 90 100 106 104" stroke-width="4.5"/></g></mask><path d="M18 46C18.4 42.7 20.6 40.1 24 37C27.8 33.5 33.8 30.7 38 28C41.4 25.9 45.0 26.8 46 23C47.0 19.2 42.8 12.4 43 8C43.2 4.2 44.9 0.0 47 0C49.1 0.0 52.1 4.7 54 8C55.9 11.3 55.9 17.8 57 17C58.1 16.2 58.3 7.1 60 4C61.4 1.5 64.5 -0.1 66 1C67.5 2.1 68.3 6.1 68 10C67.6 14.8 64.4 20.6 64 26C63.6 31.1 64.8 33.4 66 38C67.2 42.6 67.0 45.6 70 50C73.5 55.0 77.7 58.5 84 64C90.5 69.8 97.1 73.1 104 80C110.9 86.9 115.6 92.3 120 100C124.4 107.7 122.8 112.7 127 120C131.2 127.3 135.7 132.6 142 138C148.3 143.4 153.9 145.7 160 148C165.6 150.1 170.6 148.7 174 150C176.5 151.0 178.4 153.1 178 155C177.6 156.9 175.2 159.4 172 160C166.6 161.0 158.1 161.5 150 160C141.9 158.5 136.9 155.8 130 152C123.1 148.2 114.0 140.0 114 140C114.0 140.0 110.4 146.6 110 150C109.6 153.4 112.8 155.5 112 158C111.2 160.5 109.3 162.6 106 163C98.0 164.0 79.2 163.0 70 163C64.9 163.0 60.7 164.2 58 163C55.5 161.9 54.5 158.7 56 157C57.5 155.3 61.7 154.9 66 154C71.8 152.8 81.4 153.3 86 151C89.7 149.1 91.0 146.0 90 142C88.8 137.6 83.1 133.8 80 128C76.9 122.2 76.7 117.4 74 112C71.3 106.6 66.0 100.0 66 100C66.0 100.0 61.5 95.2 58 96C54.5 96.8 51.5 101.7 48 104C44.9 106.1 42.5 108.0 40 108C37.5 108.0 35.0 106.1 35 104C35.0 101.9 37.9 99.9 40 97C42.5 93.5 45.7 90.0 48 86C50.3 82.1 51.1 80.4 52 76C53.0 71.4 53.8 65.8 53 62C52.4 58.8 51.1 57.1 48 56C44.7 54.9 41.0 56.4 36 56C31.0 55.6 25.4 55.9 22 54C18.7 52.2 17.6 49.3 18 46Z" fill="#0A0806" mask="url(#old1)"/></svg>', "wombat": '<svg width="100%" viewBox="4 2 176 96"><mask id="old2" maskUnits="userSpaceOnUse" x="4" y="2" width="176" height="96"><rect x="4" y="2" width="176" height="96" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M27 46 L29 45.500" stroke-width="6"/><path d="M8 57 C14 58 16 54 16 50" stroke-width="4"/><path d="M128 74 C122 60 128 46 142 42" stroke-width="4.5"/></g></mask><path d="M8 58C7.6 53.4 7.6 50.5 10 46C12.7 41.0 17.4 36.2 22 32C26.5 27.9 31.3 27.8 34 24C36.7 20.2 34.1 15.1 36 12C37.9 8.9 41.1 6.8 44 8C46.9 9.2 46.0 17.2 51 18C56.0 18.8 61.8 14.0 70 12C79.4 9.7 87.7 6.4 100 6C112.3 5.6 122.5 6.2 134 10C145.5 13.8 152.3 18.3 160 26C167.7 33.7 171.7 41.6 174 50C176.2 58.2 173.2 63.9 172 70C171.0 75.2 168.4 77.8 168 82C167.6 86.2 170.8 89.3 170 92C169.2 94.7 167.0 95.6 164 96C158.6 96.8 147.0 97.2 142 96C139.0 95.3 138.0 93.0 138 90C138.0 86.5 142.8 81.1 142 78C141.2 74.9 134.0 74.0 134 74C134.0 74.0 119.6 78.2 110 79C100.4 79.8 84.0 78.0 84 78C84.0 78.0 80.4 83.3 80 86C79.6 88.6 82.8 90.1 82 92C81.2 93.9 79.0 95.6 76 96C70.6 96.8 59.0 97.2 54 96C51.0 95.3 50.0 93.0 50 90C50.0 86.2 55.5 79.5 54 76C52.5 72.5 47.3 72.4 42 72C36.6 71.6 31.8 74.4 26 74C20.2 73.6 15.4 73.1 12 70C8.6 66.9 8.4 62.6 8 58Z" fill="#0A0806" mask="url(#old2)"/></svg>', "echidna": '<svg width="100%" viewBox="0 4 196 106"><mask id="old3" maskUnits="userSpaceOnUse" x="0" y="4" width="196" height="106"><rect x="0" y="4" width="196" height="106" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M44 78 L49 77" stroke-width="5.5"/><path d="M78 74 L88 62" stroke-width="4.5"/><path d="M100 80 L112 66" stroke-width="4.5"/><path d="M124 82 L137 69" stroke-width="4.5"/><path d="M100 50 L110 38" stroke-width="4.5"/><path d="M124 56 L136 43" stroke-width="4.5"/><path d="M148 72 L160 62" stroke-width="4.5"/></g></mask><path d="M4 88C4.0 86.3 5.8 84.8 8 84C12.2 82.5 20.2 82.3 26 80C31.6 77.7 34.2 75.1 38 72C41.7 69.0 44.9 68.6 46 64C47.2 58.9 44.4 45.4 44.4 45.4C44.4 45.4 54.4 53.1 54.4 53.1C54.4 53.1 55.7 32.1 55.7 32.1C55.7 32.1 63.7 42.0 63.7 42.0C63.7 42.0 69.9 21.4 69.9 21.4C69.9 21.4 75.5 33.1 75.5 33.1C75.5 33.1 86.3 14.1 86.3 14.1C86.3 14.1 89.3 26.9 89.3 26.9C89.3 26.9 104.1 10.5 104.1 10.5C104.1 10.5 104.3 23.7 104.3 23.7C104.3 23.7 122.3 10.7 122.3 10.7C122.3 10.7 119.7 23.7 119.7 23.7C119.7 23.7 139.9 14.8 139.9 14.8C139.9 14.8 134.7 26.9 134.7 26.9C134.7 26.9 156.1 22.6 156.1 22.6C156.1 22.6 148.5 33.1 148.5 33.1C148.5 33.1 170.0 33.6 170.0 33.6C170.0 33.6 160.3 42.0 160.3 42.0C160.3 42.0 180.8 47.3 180.8 47.3C180.8 47.3 169.6 53.1 169.6 53.1C169.6 53.1 187.9 62.9 187.9 62.9C187.9 62.9 175.9 65.8 175.9 65.8C175.9 65.8 191.1 79.7 191.1 79.7C191.1 79.7 178.8 79.6 178.8 79.6C178.8 79.6 190.0 96.6 190.0 96.6C190.0 96.6 178.1 93.5 178.1 93.5C178.1 93.5 182.0 92.0 182 92C182.0 92.0 179.5 97.1 176 98C171.8 99.2 160.0 98.0 160 98C160.0 98.0 158.0 100.1 158 102C158.0 103.9 161.2 106.7 160 108C158.8 109.3 155.4 108.9 152 109C147.0 109.2 137.8 110.2 134 109C131.4 108.2 131.2 105.3 132 103C132.8 100.7 138.0 97.0 138 97C138.0 97.0 117.6 99.0 108 99C99.5 99.0 88.0 97.0 88 97C88.0 97.0 86.0 100.9 86 103C86.0 105.1 89.2 106.8 88 108C86.8 109.2 83.4 108.9 80 109C75.0 109.2 65.8 110.2 62 109C59.4 108.2 59.3 105.6 60 103C60.8 100.3 66.0 95.0 66 95C66.0 95.0 56.8 92.6 50 92C43.1 91.4 38.0 91.8 30 92C22.0 92.2 13.0 93.8 8 93C5.3 92.6 4.0 89.7 4 88Z" fill="#0A0806" mask="url(#old3)"/></svg>', "platypus": '<svg width="100%" viewBox="0 20 220 74"><mask id="old4" maskUnits="userSpaceOnUse" x="0" y="20" width="220" height="74"><rect x="0" y="20" width="220" height="74" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M44 53 C41 58 41 63 44 68" stroke-width="4"/><path d="M57 46 L62 45" stroke-width="5"/><path d="M180 48 L200 62" stroke-width="3.6"/><path d="M192 43 L210 56" stroke-width="3.6"/><path d="M182 62 L204 43" stroke-width="3.6"/></g></mask><path d="M3 63C2.8 60.7 3.4 58.2 6 57C9.6 55.3 15.9 55.0 22 54C28.1 53.0 33.4 54.7 38 52C42.6 49.3 41.4 43.6 46 40C50.6 36.4 54.9 34.8 62 33C69.7 31.1 76.0 31.1 86 30C96.0 28.9 103.7 26.8 114 27C124.3 27.2 131.2 28.3 140 31C148.8 33.7 153.1 38.5 160 41C166.5 43.3 169.2 44.6 176 44C182.9 43.4 189.1 38.8 196 38C202.8 37.2 207.8 37.7 212 40C216.2 42.3 218.0 45.8 218 50C218.0 54.2 216.5 58.6 212 62C207.4 65.5 201.3 67.2 194 68C186.7 68.8 180.1 66.8 174 66C168.9 65.4 162.0 64.0 162 64C162.0 64.0 156.8 68.9 158 72C159.2 75.1 166.5 77.1 168 80C169.4 82.7 168.8 85.8 166 87C162.6 88.5 155.8 88.2 150 88C144.2 87.8 139.1 87.9 136 86C133.1 84.2 133.6 81.1 134 78C134.4 74.9 138.0 70.0 138 70C138.0 70.0 121.6 74.2 112 75C102.4 75.8 88.0 74.0 88 74C88.0 74.0 85.8 77.5 84 80C82.1 82.7 81.7 86.0 78 88C74.2 90.1 69.4 91.0 64 91C58.6 91.0 53.1 89.7 50 88C47.7 86.7 46.5 84.2 48 82C49.5 79.7 55.3 78.3 58 76C60.3 74.0 62.0 70.0 62 70C62.0 70.0 54.6 68.2 50 68C45.4 67.8 43.1 68.7 38 69C32.2 69.4 25.9 70.0 20 70C14.5 70.0 10.3 70.3 7 69C4.2 67.8 3.2 65.3 3 63Z" fill="#0A0806" mask="url(#old4)"/></svg>', "parrot": '<svg width="100%" viewBox="6 2 196 112"><mask id="old5" maskUnits="userSpaceOnUse" x="6" y="2" width="196" height="112"><rect x="6" y="2" width="196" height="112" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M36 25 L37 25" stroke-width="7"/><path d="M62 48 C72 68 96 74 126 74" stroke-width="4.5"/><path d="M80 48 L88 57" stroke-width="4"/><path d="M96 52 L105 62" stroke-width="4"/><path d="M136 76 L148 72" stroke-width="4"/><path d="M152 87 L163 83" stroke-width="4"/></g></mask><path d="M14 40C14.0 36.2 14.2 33.9 16 30C18.3 25.0 21.0 18.6 26 14C31.0 9.4 35.9 6.8 42 6C48.1 5.2 52.6 6.9 58 10C63.4 13.1 64.4 17.5 70 22C75.8 26.6 80.0 29.8 88 34C96.0 38.2 102.8 39.4 112 44C121.2 48.6 126.8 51.9 136 58C145.2 64.1 150.8 68.7 160 76C169.2 83.3 176.7 89.9 184 96C189.9 101.0 196.5 104.9 198 108C199.4 110.7 195.0 112.2 192 112C187.0 111.6 180.2 109.1 172 106C162.8 102.5 154.0 97.1 144 94C134.2 91.0 127.7 90.8 120 90C113.3 89.3 104.0 90.0 104 90C104.0 90.0 99.2 94.9 98 98C96.8 101.1 100.7 103.9 98 106C95.3 108.1 87.5 108.4 84 109C82.3 109.3 80.4 110.0 80 109C79.6 108.0 80.5 105.3 82 104C83.5 102.7 86.8 104.3 88 102C89.2 99.7 88.0 92.0 88 92C88.0 92.0 79.5 90.0 76 90C73.3 90.0 70.0 92.0 70 92C70.0 92.0 68.4 95.4 68 98C67.6 100.7 70.7 103.9 68 106C65.3 108.1 57.5 108.4 54 109C52.3 109.3 50.4 110.0 50 109C49.6 108.0 50.5 105.3 52 104C53.5 102.7 57.1 104.5 58 102C59.1 98.9 60.6 93.3 58 88C55.3 82.6 48.2 79.8 44 74C39.8 68.2 38.3 63.4 36 58C33.9 53.1 32.0 46.0 32 46C32.0 46.0 27.9 44.5 26 46C24.1 47.5 23.9 53.2 22 54C20.1 54.8 17.5 52.6 16 50C14.5 47.3 14.0 43.8 14 40Z" fill="#0A0806" mask="url(#old5)"/></svg>', "perch": '<svg viewBox="0 -8 244 290"><mask id="pb" maskUnits="userSpaceOnUse" x="0" y="-8" width="244" height="290"><g fill="#fff"><path d="M168 120C163.0 109.3 151.5 107.1 140 104C128.5 100.9 119.5 100.5 108 104C96.5 107.5 88.8 111.7 80 122C71.2 132.3 66.6 142.3 62 158C57.4 173.7 54.9 188.3 56 204C57.1 219.7 60.3 230.0 68 240C75.7 250.0 83.3 252.9 96 256C108.7 259.1 121.7 257.9 134 256C145.6 254.2 153.1 254.8 160 246C166.9 237.2 168.9 225.7 170 210C171.2 193.5 166.4 177.2 166 160C165.6 143.1 173.0 130.7 168 120Z"/><path d="M120 120C123.1 111.6 138.5 110.1 150 104C161.5 97.9 169.7 92.6 180 88C189.7 83.7 197.1 80.0 204 80C210.1 80.0 214.5 83.8 216 88C217.5 92.2 216.5 97.8 212 102C206.6 107.0 197.8 108.3 188 114C178.0 119.8 170.3 125.5 160 132C149.7 138.5 141.7 150.3 134 148C126.3 145.7 116.9 128.4 120 120Z"/><path d="M112 214C116.2 203.7 129.7 200.2 142 196C154.3 191.8 164.1 192.0 176 192C187.9 192.0 197.1 192.9 204 196C209.6 198.5 212.4 203.4 212 208C211.6 212.6 207.9 217.1 202 220C195.1 223.4 186.0 221.4 176 226C166.0 230.6 160.7 239.4 150 244C139.3 248.6 127.3 255.8 120 250C112.7 244.2 107.8 224.3 112 214Z"/><path d="M208.7 85.0Q219.8 77.6 220.3 65.0Q212.8 74.8 203.3 79.0Z"/><path d="M215.0 90.9Q229.4 89.3 236.6 78.3Q224.3 83.6 213.0 83.1Z"/><path d="M213.2 97.9Q226.8 102.9 238.1 96.1Q224.7 95.5 214.8 90.1Z"/><path d="M207.5 104.2Q215.8 113.1 227.6 110.9Q217.6 105.9 212.5 97.8Z"/><path d="M206.0 201.5Q217.4 197.2 219.8 185.4Q211.4 192.8 202.0 194.5Z"/><path d="M210.3 209.0Q224.8 210.0 233.7 200.3Q220.7 203.4 209.7 201.0Z"/><path d="M207.6 215.8Q219.4 222.2 230.7 216.7Q218.6 214.6 210.4 208.2Z"/><path d="M199.2 220.9Q205.6 229.8 217.0 228.3Q208.4 223.1 204.8 215.1Z"/><path d="M68.5 248.0Q60.8 257.4 64.6 268.8Q68.2 258.2 75.5 252.0Z"/><path d="M80.1 255.3Q76.0 266.8 83.5 276.2Q83.2 265.0 87.9 256.7Z"/><path d="M92.0 258.4Q91.2 269.4 100.9 275.6Q97.6 266.0 100.0 257.6Z"/><g transform="translate(-32 -56)"><path d="M126 104C121.8 97.1 118.4 92.0 118 84C117.6 76.0 119.4 68.5 124 62C128.6 55.5 135.1 52.3 142 50C148.9 47.7 154.2 48.9 160 50C165.5 51.1 167.0 55.2 172 56C177.0 56.8 186.0 54.0 186 54C186.0 54.0 178.8 62.5 180 66C181.2 69.5 192.0 72.0 192 72C192.0 72.0 181.2 76.2 180 80C178.8 83.8 186.0 92.0 186 92C186.0 92.0 175.8 94.2 170 98C164.2 101.8 161.8 107.8 156 112C150.2 116.2 145.8 121.5 140 120C134.2 118.5 130.2 110.9 126 104Z"/><path d="M92 112C86.2 113.2 81.0 111.5 76 110C71.3 108.6 70.9 104.7 66 104C61.0 103.2 50.0 106.0 50 106C50.0 106.0 57.1 97.8 56 94C54.9 90.2 44.0 86.0 44 86C44.0 86.0 54.5 83.8 56 80C57.5 76.2 52.0 66.0 52 66C52.0 66.0 60.6 66.8 66 66C71.4 65.2 74.2 61.2 80 62C85.8 62.8 91.4 65.8 96 70C100.6 74.2 102.1 77.5 104 84C105.9 90.5 108.3 98.6 106 104C103.7 109.4 97.8 110.8 92 112Z"/><path d="M76 112C82.5 104.7 86.8 99.5 96 96C105.2 92.5 114.0 91.7 124 94C134.0 96.3 141.5 100.7 148 108C154.5 115.3 157.2 122.0 158 132C158.8 142.0 156.6 150.8 152 160C147.4 169.2 142.4 174.6 134 180C125.6 185.4 118.0 188.0 108 188C98.0 188.0 90.4 185.4 82 180C73.6 174.6 67.8 168.8 64 160C60.2 151.2 59.7 143.2 62 134C64.3 124.8 69.5 119.3 76 112Z"/></g></g><g fill="#000"><g transform="translate(-32 -56)"><path d="M80 129L99 137Q92 143 82 138Z"/><path d="M142 125L122 135Q130 141 141 135Z"/><path d="M103 129Q111 122 119 128Q123 142 119 152Q111 158 104 152Q100 142 103 129Z"/><path d="M90 163Q111 168 133 160Q128 176 112 177Q96 177 90 163Z"/></g><path d="M116 214Q100 196 112 172" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/></g><g fill="#fff"><g transform="translate(-32 -56)"><path d="M94 163L103 165L99 176Z"/><path d="M129 160.500L120 163L124 174Z"/></g></g></mask><rect x="0" y="-8" width="244" height="290" fill="#0A0806" mask="url(#pb)"/></svg>', "tiger-soft": '<svg viewBox="0 4 300 152" style="display:block;aspect-ratio:300/152;"><mask id="q1" maskUnits="userSpaceOnUse" x="0" y="4" width="300" height="152"><g fill="#fff"><path d="M4 53C3.6 50.5 5.4 48.5 8 47C12.6 44.3 21.1 42.3 28 39C34.9 35.7 39.0 32.7 44 30C48.2 27.8 51.7 28.1 54 25C56.3 21.9 54.7 17.1 56 14C57.2 11.3 58.9 9.2 61 9C63.1 8.8 65.4 10.4 67 13C68.7 15.9 67.0 20.3 70 24C73.3 28.0 77.4 31.1 84 34C90.9 37.1 96.4 39.1 106 40C116.7 41.0 127.3 38.6 140 39C152.7 39.4 160.9 39.7 172 42C183.1 44.3 189.6 47.0 198 51C206.2 54.9 208.0 58.7 216 63C225.2 68.0 234.5 71.8 246 77C257.5 82.2 266.4 85.4 276 90C284.7 94.2 292.4 97.9 296 101C297.6 102.4 297.2 106.0 295 106C290.0 106.0 280.4 103.7 270 101C259.5 98.3 250.0 94.9 240 92C230.8 89.3 223.6 85.2 218 86C212.9 86.7 212.9 91.8 211 96C209.1 100.2 206.8 103.0 208 108C209.2 113.0 216.2 116.6 217 122C217.8 127.4 213.3 131.0 212 136C210.7 141.0 211.3 144.9 210 148C208.9 150.5 207.6 151.5 205 152C201.2 152.8 193.1 153.0 190 152C187.9 151.4 187.6 148.7 189 147C190.7 144.9 196.7 144.8 199 141C201.3 137.2 202.7 132.2 201 127C199.3 121.8 194.6 118.6 190 114C185.4 109.4 181.2 107.6 177 103C172.8 98.4 174.3 92.1 168 90C160.9 87.7 150.0 90.6 140 91C130.0 91.4 121.6 89.5 116 92C111.0 94.2 111.6 98.6 111 104C110.2 110.5 112.0 118.0 112 126C112.0 134.1 112.2 141.0 111 146C110.3 149.2 109.1 151.0 106 152C102.4 153.2 94.9 153.0 92 152C90.0 151.3 89.8 148.8 91 147C92.3 144.9 97.9 145.1 99 141C100.3 135.8 99.3 127.5 98 120C96.7 112.5 95.5 108.3 92 102C88.5 95.7 85.0 93.1 80 87C75.0 80.9 71.0 74.6 66 70C61.7 66.0 59.7 64.4 54 63C47.9 61.5 42.4 62.6 34 62C25.6 61.4 15.8 61.7 10 60C6.3 58.9 4.4 55.5 4 53Z"/><path d="M112 88C112.0 88.0 128.0 90.0 128 90C128.0 90.0 123.2 99.1 124 106C124.8 112.9 129.7 118.9 132 126C134.3 133.0 135.8 138.4 136 143C136.1 146.2 136.0 148.8 133 150C129.7 151.3 121.9 151.0 119 150C117.0 149.3 116.9 146.8 118 145C119.2 143.1 125.0 143.6 125 140C125.0 135.6 120.3 128.5 118 122C115.7 115.5 114.2 112.5 113 106C111.8 99.5 112.0 88.0 112 88Z"/><path d="M160 88C160.0 88.0 184.0 96.0 184 96C184.0 96.0 180.7 106.6 178 112C175.3 117.4 171.9 118.6 170 124C168.1 129.4 169.0 135.0 168 140C167.2 144.3 168.4 148.1 165 150C161.6 151.9 153.1 151.0 150 150C147.9 149.4 147.8 146.8 149 145C150.3 143.1 155.6 143.7 157 140C158.7 135.6 157.0 128.5 158 122C159.0 115.5 161.6 112.5 162 106C162.4 99.5 160.0 88.0 160 88Z"/></g><g fill="#000"><path d="M114.75 34L121.25 35Q120.25 48.0 113.0 56Q113.75 47.2 114.75 34Z"/><path d="M124.35 33L130.85 34Q129.85 49.0 122.6 59Q123.35 48.0 124.35 33Z"/><path d="M133.95 33L140.45 34Q139.45 51.5 132.2 64Q132.95 50.25 133.95 33Z"/><path d="M143.55 34L150.05 35Q149.05 55.0 141.8 70Q142.55 53.5 143.55 34Z"/><path d="M153.15 35L159.65 36Q158.65 58.0 151.4 75Q152.15 56.3 153.15 35Z"/><path d="M162.75 37L169.25 38Q168.25 61.5 161.0 80Q161.75 59.650000000000006 162.75 37Z"/><path d="M172.35 40L178.85 41Q177.85 65.0 170.6 84Q171.35 63.1 172.35 40Z"/><path d="M181.95 44L188.45 45Q187.45 67.0 180.2 84Q180.95 65.3 181.95 44Z"/><path d="M191.55 50L198.05 51Q197.05 69.0 189.8 82Q190.55 67.7 191.55 50Z"/><path d="M201.14999999999998 57L207.64999999999998 58Q206.64999999999998 71.5 199.39999999999998 80Q200.14999999999998 70.65 201.14999999999998 57Z"/><path d="M210.75 63L217.25 64Q216.25 75.0 209.0 81Q209.75 74.4 210.75 63Z"/><path d="M13 54Q32 55 47 50" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"/><path d="M38 40l8-3-1 5z"/><path d="M112 92L113 112M178 101Q170 96 170 88" fill="none" stroke="#000" stroke-width="2.6"/></g><g fill="#fff"></g></mask><g mask="url(#q1)"><rect x="0" y="4" width="300" height="152" fill="#2B211A"/></g></svg>', "bear-soft": '<svg viewBox="-26 -16 388 286" style="display:block;aspect-ratio:388/286;"><mask id="q2" maskUnits="userSpaceOnUse" x="-26" y="-16" width="388" height="286"><g fill="#fff"><path d="M150 92C159.3 77.4 165.7 72.0 178 62C190.3 52.0 200.6 45.4 214 40C227.4 34.6 236.1 32.5 248 34C259.9 35.5 268.7 40.0 276 48C283.3 56.0 286.4 64.5 286 76C285.6 87.5 281.3 96.9 274 108C266.7 119.1 259.5 124.8 248 134C236.5 143.2 227.4 149.1 214 156C200.6 162.9 191.0 167.3 178 170C165.0 172.7 155.6 175.8 146 170C136.4 164.2 127.2 154.7 128 140C128.8 125.0 140.4 107.0 150 92Z"/><path d="M262 40C264.7 30.4 275.6 26.1 284 20C292.4 13.9 298.7 9.5 306 8C312.8 6.6 318.9 8.6 322 12C325.1 15.4 325.2 21.0 322 26C318.6 31.4 310.1 33.1 304 40C297.9 46.9 296.5 56.2 290 62C283.5 67.8 275.4 74.2 270 70C264.6 65.8 259.3 49.6 262 40Z"/><path d="M272 86C279.7 81.0 288.4 88.2 298 92C307.6 95.8 315.1 100.2 322 106C328.5 111.4 333.6 116.6 334 122C334.4 127.4 329.4 132.8 324 134C318.6 135.2 313.4 131.0 306 128C298.3 124.9 293.2 119.9 284 118C274.8 116.1 260.3 124.1 258 118C255.7 111.9 264.3 91.0 272 86Z"/><path d="M148 120C157.6 121.9 166.6 138.1 170 150C173.4 161.9 171.4 170.5 166 182C160.6 193.5 152.3 200.4 142 210C131.7 219.6 122.3 226.2 112 232C102.7 237.2 94.5 240.8 88 240C81.5 239.2 77.6 233.4 78 228C78.4 222.6 84.0 218.0 90 212C96.5 205.5 105.1 202.1 112 194C118.9 185.9 124.5 180.3 126 170C127.5 159.7 115.8 149.6 120 140C124.2 130.4 138.4 118.1 148 120Z"/><path d="M96 150C88.7 145.4 80.0 155.0 70 160C60.0 165.0 52.8 171.4 44 176C35.9 180.2 30.9 183.6 24 184C17.1 184.4 11.8 176.5 8 178C4.2 179.5 2.1 186.6 4 192C5.9 197.4 10.3 203.7 18 206C25.7 208.3 33.3 206.6 44 204C55.1 201.3 63.7 195.8 76 192C88.3 188.2 104.2 192.1 108 184C111.8 175.9 103.3 154.6 96 150Z"/><path d="M10.2 176.7Q-1.6 166.3 -15.2 167.9Q-2.1 174.1 5.8 183.3Z"/><path d="M5.7 184.1Q-11.7 179.0 -25.1 185.7Q-8.4 186.4 4.3 191.9Z"/><path d="M6.9 193.2Q-11.0 196.2 -20.0 208.2Q-4.8 201.5 9.1 200.8Z"/><path d="M15.2 202.1Q2.6 211.5 1.4 225.2Q10.1 213.7 20.8 207.9Z"/><path d="M81.1 222.2Q64.4 215.3 50.3 220.6Q66.8 223.0 78.9 229.8Z"/><path d="M79.4 230.0Q61.3 230.6 50.7 241.1Q66.7 236.7 80.6 238.0Z"/><path d="M85.8 236.7Q69.7 245.1 64.8 259.3Q77.3 248.2 90.2 243.3Z"/><path d="M94.6 235.9Q85.3 247.0 87.8 259.9Q93.0 247.6 101.4 240.1Z"/><path d="M321.5 13.9Q330.1 2.1 326.6 -10.6Q322.4 2.1 314.5 10.1Z"/><path d="M324.1 23.4Q338.4 16.8 342.5 3.7Q331.5 13.1 319.9 16.6Z"/><path d="M320.0 32.0Q333.2 34.0 342.0 25.0Q329.9 27.2 320.0 24.0Z"/><path d="M334.6 122.0Q349.1 121.9 357.3 111.7Q344.6 115.7 333.4 114.0Z"/><path d="M328.4 131.7Q341.8 139.8 355.0 135.8Q341.0 132.0 331.6 124.3Z"/><path d="M316.8 135.5Q323.4 147.1 335.9 148.5Q326.7 140.3 323.2 130.5Z"/><path d="M126 104C121.8 97.1 118.4 92.0 118 84C117.6 76.0 119.4 68.5 124 62C128.6 55.5 135.1 52.3 142 50C148.9 47.7 154.2 48.9 160 50C165.5 51.1 167.0 55.2 172 56C177.0 56.8 186.0 54.0 186 54C186.0 54.0 178.8 62.5 180 66C181.2 69.5 192.0 72.0 192 72C192.0 72.0 181.2 76.2 180 80C178.8 83.8 186.0 92.0 186 92C186.0 92.0 175.8 94.2 170 98C164.2 101.8 161.8 107.8 156 112C150.2 116.2 145.8 121.5 140 120C134.2 118.5 130.2 110.9 126 104Z"/><path d="M92 112C86.2 113.2 81.0 111.5 76 110C71.3 108.6 70.9 104.7 66 104C61.0 103.2 50.0 106.0 50 106C50.0 106.0 57.1 97.8 56 94C54.9 90.2 44.0 86.0 44 86C44.0 86.0 54.5 83.8 56 80C57.5 76.2 52.0 66.0 52 66C52.0 66.0 60.6 66.8 66 66C71.4 65.2 74.2 61.2 80 62C85.8 62.8 91.4 65.8 96 70C100.6 74.2 102.1 77.5 104 84C105.9 90.5 108.3 98.6 106 104C103.7 109.4 97.8 110.8 92 112Z"/><path d="M76 112C82.5 104.7 86.8 99.5 96 96C105.2 92.5 114.0 91.7 124 94C134.0 96.3 141.5 100.7 148 108C154.5 115.3 157.2 122.0 158 132C158.8 142.0 156.6 150.8 152 160C147.4 169.2 142.4 174.6 134 180C125.6 185.4 118.0 188.0 108 188C98.0 188.0 90.4 185.4 82 180C73.6 174.6 67.8 168.8 64 160C60.2 151.2 59.7 143.2 62 134C64.3 124.8 69.5 119.3 76 112Z"/></g><g fill="#000"><path d="M80 129L99 137Q92 143 82 138Z"/><path d="M142 125L122 135Q130 141 141 135Z"/><path d="M103 129Q111 122 119 128Q123 142 119 152Q111 158 104 152Q100 142 103 129Z"/><path d="M90 163Q111 168 133 160Q128 176 112 177Q96 177 90 163Z"/><path d="M158 112Q176 100 190 84" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M160 152Q172 140 172 122" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M262 104Q246 92 252 72" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/></g><g fill="#fff"><path d="M94 163L103 165L99 176Z"/><path d="M129 160.500L120 163L124 174Z"/></g></mask><g mask="url(#q2)"><rect x="-26" y="-16" width="388" height="286" fill="#2B211A"/></g></svg>', "kangaroo-soft": '<svg width="100%" viewBox="14 -4 166 170"><mask id="old1" maskUnits="userSpaceOnUse" x="14" y="-4" width="166" height="170"><rect x="14" y="-4" width="166" height="170" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M84 128 C80 112 90 100 106 104" stroke-width="4.5"/></g></mask><path d="M18 46C18.4 42.7 20.6 40.1 24 37C27.8 33.5 33.8 30.7 38 28C41.4 25.9 45.0 26.8 46 23C47.0 19.2 42.8 12.4 43 8C43.2 4.2 44.9 0.0 47 0C49.1 0.0 52.1 4.7 54 8C55.9 11.3 55.9 17.8 57 17C58.1 16.2 58.3 7.1 60 4C61.4 1.5 64.5 -0.1 66 1C67.5 2.1 68.3 6.1 68 10C67.6 14.8 64.4 20.6 64 26C63.6 31.1 64.8 33.4 66 38C67.2 42.6 67.0 45.6 70 50C73.5 55.0 77.7 58.5 84 64C90.5 69.8 97.1 73.1 104 80C110.9 86.9 115.6 92.3 120 100C124.4 107.7 122.8 112.7 127 120C131.2 127.3 135.7 132.6 142 138C148.3 143.4 153.9 145.7 160 148C165.6 150.1 170.6 148.7 174 150C176.5 151.0 178.4 153.1 178 155C177.6 156.9 175.2 159.4 172 160C166.6 161.0 158.1 161.5 150 160C141.9 158.5 136.9 155.8 130 152C123.1 148.2 114.0 140.0 114 140C114.0 140.0 110.4 146.6 110 150C109.6 153.4 112.8 155.5 112 158C111.2 160.5 109.3 162.6 106 163C98.0 164.0 79.2 163.0 70 163C64.9 163.0 60.7 164.2 58 163C55.5 161.9 54.5 158.7 56 157C57.5 155.3 61.7 154.9 66 154C71.8 152.8 81.4 153.3 86 151C89.7 149.1 91.0 146.0 90 142C88.8 137.6 83.1 133.8 80 128C76.9 122.2 76.7 117.4 74 112C71.3 106.6 66.0 100.0 66 100C66.0 100.0 61.5 95.2 58 96C54.5 96.8 51.5 101.7 48 104C44.9 106.1 42.5 108.0 40 108C37.5 108.0 35.0 106.1 35 104C35.0 101.9 37.9 99.9 40 97C42.5 93.5 45.7 90.0 48 86C50.3 82.1 51.1 80.4 52 76C53.0 71.4 53.8 65.8 53 62C52.4 58.8 51.1 57.1 48 56C44.7 54.9 41.0 56.4 36 56C31.0 55.6 25.4 55.9 22 54C18.7 52.2 17.6 49.3 18 46Z" fill="#2B211A" mask="url(#old1)"/></svg>', "wombat-soft": '<svg width="100%" viewBox="4 2 176 96"><mask id="old2" maskUnits="userSpaceOnUse" x="4" y="2" width="176" height="96"><rect x="4" y="2" width="176" height="96" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M27 46 L29 45.500" stroke-width="6"/><path d="M8 57 C14 58 16 54 16 50" stroke-width="4"/><path d="M128 74 C122 60 128 46 142 42" stroke-width="4.5"/></g></mask><path d="M8 58C7.6 53.4 7.6 50.5 10 46C12.7 41.0 17.4 36.2 22 32C26.5 27.9 31.3 27.8 34 24C36.7 20.2 34.1 15.1 36 12C37.9 8.9 41.1 6.8 44 8C46.9 9.2 46.0 17.2 51 18C56.0 18.8 61.8 14.0 70 12C79.4 9.7 87.7 6.4 100 6C112.3 5.6 122.5 6.2 134 10C145.5 13.8 152.3 18.3 160 26C167.7 33.7 171.7 41.6 174 50C176.2 58.2 173.2 63.9 172 70C171.0 75.2 168.4 77.8 168 82C167.6 86.2 170.8 89.3 170 92C169.2 94.7 167.0 95.6 164 96C158.6 96.8 147.0 97.2 142 96C139.0 95.3 138.0 93.0 138 90C138.0 86.5 142.8 81.1 142 78C141.2 74.9 134.0 74.0 134 74C134.0 74.0 119.6 78.2 110 79C100.4 79.8 84.0 78.0 84 78C84.0 78.0 80.4 83.3 80 86C79.6 88.6 82.8 90.1 82 92C81.2 93.9 79.0 95.6 76 96C70.6 96.8 59.0 97.2 54 96C51.0 95.3 50.0 93.0 50 90C50.0 86.2 55.5 79.5 54 76C52.5 72.5 47.3 72.4 42 72C36.6 71.6 31.8 74.4 26 74C20.2 73.6 15.4 73.1 12 70C8.6 66.9 8.4 62.6 8 58Z" fill="#2B211A" mask="url(#old2)"/></svg>', "echidna-soft": '<svg width="100%" viewBox="0 4 196 106"><mask id="old3" maskUnits="userSpaceOnUse" x="0" y="4" width="196" height="106"><rect x="0" y="4" width="196" height="106" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M44 78 L49 77" stroke-width="5.5"/><path d="M78 74 L88 62" stroke-width="4.5"/><path d="M100 80 L112 66" stroke-width="4.5"/><path d="M124 82 L137 69" stroke-width="4.5"/><path d="M100 50 L110 38" stroke-width="4.5"/><path d="M124 56 L136 43" stroke-width="4.5"/><path d="M148 72 L160 62" stroke-width="4.5"/></g></mask><path d="M4 88C4.0 86.3 5.8 84.8 8 84C12.2 82.5 20.2 82.3 26 80C31.6 77.7 34.2 75.1 38 72C41.7 69.0 44.9 68.6 46 64C47.2 58.9 44.4 45.4 44.4 45.4C44.4 45.4 54.4 53.1 54.4 53.1C54.4 53.1 55.7 32.1 55.7 32.1C55.7 32.1 63.7 42.0 63.7 42.0C63.7 42.0 69.9 21.4 69.9 21.4C69.9 21.4 75.5 33.1 75.5 33.1C75.5 33.1 86.3 14.1 86.3 14.1C86.3 14.1 89.3 26.9 89.3 26.9C89.3 26.9 104.1 10.5 104.1 10.5C104.1 10.5 104.3 23.7 104.3 23.7C104.3 23.7 122.3 10.7 122.3 10.7C122.3 10.7 119.7 23.7 119.7 23.7C119.7 23.7 139.9 14.8 139.9 14.8C139.9 14.8 134.7 26.9 134.7 26.9C134.7 26.9 156.1 22.6 156.1 22.6C156.1 22.6 148.5 33.1 148.5 33.1C148.5 33.1 170.0 33.6 170.0 33.6C170.0 33.6 160.3 42.0 160.3 42.0C160.3 42.0 180.8 47.3 180.8 47.3C180.8 47.3 169.6 53.1 169.6 53.1C169.6 53.1 187.9 62.9 187.9 62.9C187.9 62.9 175.9 65.8 175.9 65.8C175.9 65.8 191.1 79.7 191.1 79.7C191.1 79.7 178.8 79.6 178.8 79.6C178.8 79.6 190.0 96.6 190.0 96.6C190.0 96.6 178.1 93.5 178.1 93.5C178.1 93.5 182.0 92.0 182 92C182.0 92.0 179.5 97.1 176 98C171.8 99.2 160.0 98.0 160 98C160.0 98.0 158.0 100.1 158 102C158.0 103.9 161.2 106.7 160 108C158.8 109.3 155.4 108.9 152 109C147.0 109.2 137.8 110.2 134 109C131.4 108.2 131.2 105.3 132 103C132.8 100.7 138.0 97.0 138 97C138.0 97.0 117.6 99.0 108 99C99.5 99.0 88.0 97.0 88 97C88.0 97.0 86.0 100.9 86 103C86.0 105.1 89.2 106.8 88 108C86.8 109.2 83.4 108.9 80 109C75.0 109.2 65.8 110.2 62 109C59.4 108.2 59.3 105.6 60 103C60.8 100.3 66.0 95.0 66 95C66.0 95.0 56.8 92.6 50 92C43.1 91.4 38.0 91.8 30 92C22.0 92.2 13.0 93.8 8 93C5.3 92.6 4.0 89.7 4 88Z" fill="#2B211A" mask="url(#old3)"/></svg>', "platypus-soft": '<svg width="100%" viewBox="0 20 220 74"><mask id="old4" maskUnits="userSpaceOnUse" x="0" y="20" width="220" height="74"><rect x="0" y="20" width="220" height="74" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M44 53 C41 58 41 63 44 68" stroke-width="4"/><path d="M57 46 L62 45" stroke-width="5"/><path d="M180 48 L200 62" stroke-width="3.6"/><path d="M192 43 L210 56" stroke-width="3.6"/><path d="M182 62 L204 43" stroke-width="3.6"/></g></mask><path d="M3 63C2.8 60.7 3.4 58.2 6 57C9.6 55.3 15.9 55.0 22 54C28.1 53.0 33.4 54.7 38 52C42.6 49.3 41.4 43.6 46 40C50.6 36.4 54.9 34.8 62 33C69.7 31.1 76.0 31.1 86 30C96.0 28.9 103.7 26.8 114 27C124.3 27.2 131.2 28.3 140 31C148.8 33.7 153.1 38.5 160 41C166.5 43.3 169.2 44.6 176 44C182.9 43.4 189.1 38.8 196 38C202.8 37.2 207.8 37.7 212 40C216.2 42.3 218.0 45.8 218 50C218.0 54.2 216.5 58.6 212 62C207.4 65.5 201.3 67.2 194 68C186.7 68.8 180.1 66.8 174 66C168.9 65.4 162.0 64.0 162 64C162.0 64.0 156.8 68.9 158 72C159.2 75.1 166.5 77.1 168 80C169.4 82.7 168.8 85.8 166 87C162.6 88.5 155.8 88.2 150 88C144.2 87.8 139.1 87.9 136 86C133.1 84.2 133.6 81.1 134 78C134.4 74.9 138.0 70.0 138 70C138.0 70.0 121.6 74.2 112 75C102.4 75.8 88.0 74.0 88 74C88.0 74.0 85.8 77.5 84 80C82.1 82.7 81.7 86.0 78 88C74.2 90.1 69.4 91.0 64 91C58.6 91.0 53.1 89.7 50 88C47.7 86.7 46.5 84.2 48 82C49.5 79.7 55.3 78.3 58 76C60.3 74.0 62.0 70.0 62 70C62.0 70.0 54.6 68.2 50 68C45.4 67.8 43.1 68.7 38 69C32.2 69.4 25.9 70.0 20 70C14.5 70.0 10.3 70.3 7 69C4.2 67.8 3.2 65.3 3 63Z" fill="#2B211A" mask="url(#old4)"/></svg>', "parrot-soft": '<svg width="100%" viewBox="6 2 196 112"><mask id="old5" maskUnits="userSpaceOnUse" x="6" y="2" width="196" height="112"><rect x="6" y="2" width="196" height="112" fill="#fff"/><g fill="none" stroke="#000" stroke-linecap="round"><path d="M36 25 L37 25" stroke-width="7"/><path d="M62 48 C72 68 96 74 126 74" stroke-width="4.5"/><path d="M80 48 L88 57" stroke-width="4"/><path d="M96 52 L105 62" stroke-width="4"/><path d="M136 76 L148 72" stroke-width="4"/><path d="M152 87 L163 83" stroke-width="4"/></g></mask><path d="M14 40C14.0 36.2 14.2 33.9 16 30C18.3 25.0 21.0 18.6 26 14C31.0 9.4 35.9 6.8 42 6C48.1 5.2 52.6 6.9 58 10C63.4 13.1 64.4 17.5 70 22C75.8 26.6 80.0 29.8 88 34C96.0 38.2 102.8 39.4 112 44C121.2 48.6 126.8 51.9 136 58C145.2 64.1 150.8 68.7 160 76C169.2 83.3 176.7 89.9 184 96C189.9 101.0 196.5 104.9 198 108C199.4 110.7 195.0 112.2 192 112C187.0 111.6 180.2 109.1 172 106C162.8 102.5 154.0 97.1 144 94C134.2 91.0 127.7 90.8 120 90C113.3 89.3 104.0 90.0 104 90C104.0 90.0 99.2 94.9 98 98C96.8 101.1 100.7 103.9 98 106C95.3 108.1 87.5 108.4 84 109C82.3 109.3 80.4 110.0 80 109C79.6 108.0 80.5 105.3 82 104C83.5 102.7 86.8 104.3 88 102C89.2 99.7 88.0 92.0 88 92C88.0 92.0 79.5 90.0 76 90C73.3 90.0 70.0 92.0 70 92C70.0 92.0 68.4 95.4 68 98C67.6 100.7 70.7 103.9 68 106C65.3 108.1 57.5 108.4 54 109C52.3 109.3 50.4 110.0 50 109C49.6 108.0 50.5 105.3 52 104C53.5 102.7 57.1 104.5 58 102C59.1 98.9 60.6 93.3 58 88C55.3 82.6 48.2 79.8 44 74C39.8 68.2 38.3 63.4 36 58C33.9 53.1 32.0 46.0 32 46C32.0 46.0 27.9 44.5 26 46C24.1 47.5 23.9 53.2 22 54C20.1 54.8 17.5 52.6 16 50C14.5 47.3 14.0 43.8 14 40Z" fill="#2B211A" mask="url(#old5)"/></svg>', "perch-soft": '<svg viewBox="0 -8 244 290"><mask id="pb" maskUnits="userSpaceOnUse" x="0" y="-8" width="244" height="290"><g fill="#fff"><path d="M168 120C163.0 109.3 151.5 107.1 140 104C128.5 100.9 119.5 100.5 108 104C96.5 107.5 88.8 111.7 80 122C71.2 132.3 66.6 142.3 62 158C57.4 173.7 54.9 188.3 56 204C57.1 219.7 60.3 230.0 68 240C75.7 250.0 83.3 252.9 96 256C108.7 259.1 121.7 257.9 134 256C145.6 254.2 153.1 254.8 160 246C166.9 237.2 168.9 225.7 170 210C171.2 193.5 166.4 177.2 166 160C165.6 143.1 173.0 130.7 168 120Z"/><path d="M120 120C123.1 111.6 138.5 110.1 150 104C161.5 97.9 169.7 92.6 180 88C189.7 83.7 197.1 80.0 204 80C210.1 80.0 214.5 83.8 216 88C217.5 92.2 216.5 97.8 212 102C206.6 107.0 197.8 108.3 188 114C178.0 119.8 170.3 125.5 160 132C149.7 138.5 141.7 150.3 134 148C126.3 145.7 116.9 128.4 120 120Z"/><path d="M112 214C116.2 203.7 129.7 200.2 142 196C154.3 191.8 164.1 192.0 176 192C187.9 192.0 197.1 192.9 204 196C209.6 198.5 212.4 203.4 212 208C211.6 212.6 207.9 217.1 202 220C195.1 223.4 186.0 221.4 176 226C166.0 230.6 160.7 239.4 150 244C139.3 248.6 127.3 255.8 120 250C112.7 244.2 107.8 224.3 112 214Z"/><path d="M208.7 85.0Q219.8 77.6 220.3 65.0Q212.8 74.8 203.3 79.0Z"/><path d="M215.0 90.9Q229.4 89.3 236.6 78.3Q224.3 83.6 213.0 83.1Z"/><path d="M213.2 97.9Q226.8 102.9 238.1 96.1Q224.7 95.5 214.8 90.1Z"/><path d="M207.5 104.2Q215.8 113.1 227.6 110.9Q217.6 105.9 212.5 97.8Z"/><path d="M206.0 201.5Q217.4 197.2 219.8 185.4Q211.4 192.8 202.0 194.5Z"/><path d="M210.3 209.0Q224.8 210.0 233.7 200.3Q220.7 203.4 209.7 201.0Z"/><path d="M207.6 215.8Q219.4 222.2 230.7 216.7Q218.6 214.6 210.4 208.2Z"/><path d="M199.2 220.9Q205.6 229.8 217.0 228.3Q208.4 223.1 204.8 215.1Z"/><path d="M68.5 248.0Q60.8 257.4 64.6 268.8Q68.2 258.2 75.5 252.0Z"/><path d="M80.1 255.3Q76.0 266.8 83.5 276.2Q83.2 265.0 87.9 256.7Z"/><path d="M92.0 258.4Q91.2 269.4 100.9 275.6Q97.6 266.0 100.0 257.6Z"/><g transform="translate(-32 -56)"><path d="M126 104C121.8 97.1 118.4 92.0 118 84C117.6 76.0 119.4 68.5 124 62C128.6 55.5 135.1 52.3 142 50C148.9 47.7 154.2 48.9 160 50C165.5 51.1 167.0 55.2 172 56C177.0 56.8 186.0 54.0 186 54C186.0 54.0 178.8 62.5 180 66C181.2 69.5 192.0 72.0 192 72C192.0 72.0 181.2 76.2 180 80C178.8 83.8 186.0 92.0 186 92C186.0 92.0 175.8 94.2 170 98C164.2 101.8 161.8 107.8 156 112C150.2 116.2 145.8 121.5 140 120C134.2 118.5 130.2 110.9 126 104Z"/><path d="M92 112C86.2 113.2 81.0 111.5 76 110C71.3 108.6 70.9 104.7 66 104C61.0 103.2 50.0 106.0 50 106C50.0 106.0 57.1 97.8 56 94C54.9 90.2 44.0 86.0 44 86C44.0 86.0 54.5 83.8 56 80C57.5 76.2 52.0 66.0 52 66C52.0 66.0 60.6 66.8 66 66C71.4 65.2 74.2 61.2 80 62C85.8 62.8 91.4 65.8 96 70C100.6 74.2 102.1 77.5 104 84C105.9 90.5 108.3 98.6 106 104C103.7 109.4 97.8 110.8 92 112Z"/><path d="M76 112C82.5 104.7 86.8 99.5 96 96C105.2 92.5 114.0 91.7 124 94C134.0 96.3 141.5 100.7 148 108C154.5 115.3 157.2 122.0 158 132C158.8 142.0 156.6 150.8 152 160C147.4 169.2 142.4 174.6 134 180C125.6 185.4 118.0 188.0 108 188C98.0 188.0 90.4 185.4 82 180C73.6 174.6 67.8 168.8 64 160C60.2 151.2 59.7 143.2 62 134C64.3 124.8 69.5 119.3 76 112Z"/></g></g><g fill="#000"><g transform="translate(-32 -56)"><path d="M80 129L99 137Q92 143 82 138Z"/><path d="M142 125L122 135Q130 141 141 135Z"/><path d="M103 129Q111 122 119 128Q123 142 119 152Q111 158 104 152Q100 142 103 129Z"/><path d="M90 163Q111 168 133 160Q128 176 112 177Q96 177 90 163Z"/></g><path d="M116 214Q100 196 112 172" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/></g><g fill="#fff"><g transform="translate(-32 -56)"><path d="M94 163L103 165L99 176Z"/><path d="M129 160.500L120 163L124 174Z"/></g></g></mask><rect x="0" y="-8" width="244" height="290" fill="#2B211A" mask="url(#pb)"/></svg>' };
+
+  // src/app/bush.ts
+  var SECONDS = ROUND_MS / 1e3;
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var scaled = (per120) => Math.round(per120 * SECONDS / 120);
+  var TIERS = [
+    { from: 0, id: "kangaroo", name: "Kangaroo", w: 178, ex: 0.14, ey: 0.24, note: "" },
+    { from: scaled(20), id: "wombat", name: "Wombat", w: 222, ex: 0.13, ey: 0.46, note: "" },
+    { from: scaled(30), id: "echidna", name: "Echidna", w: 236, ex: 0.25, ey: 0.72, note: "" },
+    { from: scaled(40), id: "platypus", name: "Platypus", w: 262, ex: 0.28, ey: 0.34, note: "" },
+    { from: scaled(50), id: "parrot", name: "Night parrot", w: 226, ex: 0.18, ey: 0.2, note: "" },
+    { from: scaled(65), id: "tiger", name: "Tasmanian tiger", w: 288, ex: 0.15, ey: 0.22, note: "extinct" },
+    { from: scaled(85), id: "bear", name: "Drop bear", w: 288, ex: 0.35, ey: 0.53, note: "mythical" }
+  ];
+  var tierOf = (score) => TIERS.findLastIndex((t) => score >= t.from);
+  var eyes = (x, y, size, extra = "") => `<span class="eyes ${extra}" data-x="${x}" data-y="${y}" style="left:${x * 100}%;top:${y * 100}%;--s:${size}px;animation-delay:-${(x * 7 + y * 5) % 6}s"><i></i><i></i></span>`;
+  function torch(scene, radius, onMove, drift = true) {
+    let x = scene.clientWidth * 0.3, y = scene.clientHeight * 0.75, tx = x, ty = y, r = radius, tr = radius, held = false, locked = false, frame = 0, pull = 0.07, pace = 0.07, idleFrom = performance.now() - 4e3;
+    const aim = (e) => {
+      if (locked) return;
+      const b = scene.getBoundingClientRect();
+      tx = e.clientX - b.left;
+      ty = e.clientY - b.top - (e.pointerType === "touch" ? 34 : 0);
+      held = true;
+    };
+    const down = (e) => {
+      aim(e);
+      try {
+        scene.setPointerCapture(e.pointerId);
+      } catch {
+      }
+    };
+    const move = (e) => {
+      if (e.pointerType === "mouse" || e.buttons) aim(e);
+    };
+    const up = () => {
+      held = false;
+      idleFrom = performance.now();
+    };
+    scene.addEventListener("pointerdown", down);
+    scene.addEventListener("pointermove", move);
+    for (const n of ["pointerup", "pointercancel", "pointerleave"]) scene.addEventListener(n, up);
+    const step = (now) => {
+      const w = scene.clientWidth, h = scene.clientHeight;
+      if (drift && !held && !locked && !calm && now - idleFrom > 2500) {
+        tx = w * (0.5 + 0.36 * Math.sin(now / 2300));
+        ty = h * (0.55 + 0.27 * Math.sin(now / 1500 + 1));
+      }
+      pull += (pace - pull) * 0.06;
+      const k = calm ? 1 : held ? 0.34 : pull;
+      x += (tx - x) * k;
+      y += (ty - y) * k;
+      r += (tr - r) * (calm ? 1 : 0.1);
+      scene.style.setProperty("--x", `${x}px`);
+      scene.style.setProperty("--y", `${y}px`);
+      scene.style.setProperty("--r", `${r}px`);
+      for (const p of scene.querySelectorAll(".eyes:not(.own)")) {
+        const px = +p.dataset.x * w, py = +p.dataset.y * h, away = Math.hypot(px - x, py - y) - r, near = away < 16;
+        p.style.opacity = near ? "0" : String(Math.max(0, 1 - (away - 16) / 46));
+        if (near && p.classList.contains("shy") && !p.dataset.moved) {
+          p.dataset.moved = "1";
+          window.setTimeout(() => {
+            let a = 0.1, b = 0.1;
+            for (let i = 0; i < 30; i++) {
+              a = 0.1 + Math.random() * 0.78;
+              b = scene.dataset.high ? 0.05 + Math.random() * 0.22 : 0.08 + Math.random() * 0.8;
+              if (Math.hypot(a * w - x, b * h - y) > r + 60) break;
+            }
+            p.dataset.x = `${a}`;
+            p.dataset.y = `${b}`;
+            p.style.left = `${a * 100}%`;
+            p.style.top = `${b * 100}%`;
+            delete p.dataset.moved;
+          }, 900);
+        }
+      }
+      onMove?.(x, y, r);
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return {
+      held: () => held,
+      /** How closely the light keeps up with its target. */
+      pace(to, from) {
+        pace = to;
+        if (from) pull = from;
+      },
+      aim(ax, ay, ar, free = false, wander = free) {
+        locked = !free;
+        drift = wander;
+        held = false;
+        idleFrom = performance.now() - 1200;
+        tx = ax;
+        ty = ay;
+        tr = ar;
+      },
+      lock(ax, ay, ar) {
+        locked = true;
+        tx = ax;
+        ty = ay;
+        tr = ar;
+      },
+      stop: () => cancelAnimationFrame(frame)
+    };
+  }
+  var PACES = 90 / SECONDS;
+  var SEEN = 24;
+  var mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  var css = (c, o = 1) => `rgb(${c[0] | 0} ${c[1] | 0} ${c[2] | 0} / ${o})`;
+  var grain = 7;
+  var rnd = () => (grain = grain * 16807 % 2147483647) / 2147483647;
+  var blob = (x, y, r) => {
+    let d = "";
+    const n = 9;
+    for (let i = 0; i <= n; i++) {
+      const a = i / n * Math.PI * 2, k = r * (i % n ? 0.82 + rnd() * 0.34 : 1), X = x + Math.cos(a) * k * 1.25, Y = y + Math.sin(a) * k * 0.8;
+      d += i ? `Q${x + Math.cos(a - 0.35) * k * 1.6} ${y + Math.sin(a - 0.35) * k * 1.02} ${X} ${Y}` : `M${X} ${Y}`;
+    }
+    return d + "z";
+  };
+  var limb = (x1, y1, x2, y2, w1, w2) => {
+    const mx = (x1 + x2) / 2 + (y2 - y1) * 0.08, my = (y1 + y2) / 2;
+    return `M${x1 - w1} ${y1}Q${mx - w1} ${my} ${x2 - w2} ${y2}L${x2 + w2} ${y2}Q${mx + w1} ${my} ${x1 + w1} ${y1}z`;
+  };
+  var gum = (h) => {
+    const lean = (rnd() - 0.5) * 0.9, w = 0.13 + h * 0.012;
+    let d = limb(0, 0.08, lean, -h, w, 0.05);
+    for (let i = 0; i < 4; i++) {
+      const t = 0.5 + i * 0.13, side = i % 2 ? 1 : -1, x = lean * t, y = -h * t, X = x + side * (0.7 + rnd() * 0.8), Y = y - 0.6 - rnd() * 0.5;
+      d += limb(x, y, X, Y, 0.06, 0.025) + blob(X, Y - 0.15, 0.48 + rnd() * 0.3);
+    }
+    return d + blob(lean, -h - 0.1, 0.75 + rnd() * 0.3);
+  };
+  var dead = (h) => {
+    const lean = rnd() - 0.5;
+    let d = limb(0, 0.08, lean, -h, 0.16, 0.03);
+    for (let i = 0; i < 5; i++) {
+      const t = 0.35 + i * 0.13, side = i % 2 ? 1 : -1, x = lean * t, y = -h * t, X = x + side * (0.6 + rnd() * 0.7), Y = y - 0.5 - rnd() * 0.6;
+      d += limb(x, y, X, Y, 0.055, 0.015) + limb((x + X) / 2, (y + Y) / 2, X + side * 0.1, Y - 0.7, 0.03, 0.01);
+    }
+    return d;
+  };
+  var tuft = (h, n, spread) => {
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1) * 2 - 1, X = t * spread, Y = -h * (1.05 - Math.abs(t) * 0.5) * (0.8 + rnd() * 0.35);
+      d += `M${t * 0.12 - 0.03} .05Q${X * 0.35} ${Y * 0.8} ${X} ${Y}Q${X * 0.3 + 0.05} ${Y * 0.5} ${t * 0.12 + 0.04} .05z`;
+    }
+    return d;
+  };
+  var bush = () => blob(0, -0.32, 0.5) + blob(-0.45, -0.2, 0.32) + blob(0.48, -0.22, 0.34);
+  var rock = () => `M-.7 .06Q-.72 -.4 -.3 -.52Q.05 -.75 .38 -.45Q.75 -.35 .74 .06z`;
+  var mound = () => `M-.3 .06Q-.24 -.8 -.05 -1.25Q.08 -1.4 .14 -1.1Q.3 -.6 .36 .06z`;
+  var post = () => "M-.06 .05V-.9L.02 -.96L.07 -.88V.05z";
+  var many = (n, make2) => Array.from({ length: n }, () => new Path2D(make2()));
+  var P = { gum: many(6, () => gum(3.6 + rnd() * 1.6)), tall: many(5, () => gum(6 + rnd() * 2)), dead: many(4, () => dead(3 + rnd() * 1.4)), grass: many(4, () => tuft(0.5, 9, 0.4)), fern: many(4, () => tuft(0.75, 13, 0.85)), spin: many(3, () => tuft(0.5, 21, 0.62)), bush: many(4, bush), rock: many(2, rock), mound: many(3, mound), post: many(1, post) };
+  var COUNTRY = [
+    { to: 4, big: ["gum"], low: ["grass", "post", "grass", "bush"], thick: 0.3 },
+    { to: 8, big: ["gum", "gum", "dead"], low: ["bush", "grass", "grass"], thick: 0.5 },
+    { to: 10, big: ["gum", "mound"], low: ["mound", "grass", "mound"], thick: 0.5 },
+    { to: 14, big: ["gum"], low: ["fern", "fern", "bush"], thick: 0.7 },
+    { to: 18, big: ["gum", "tall", "dead"], low: ["spin", "rock", "spin"], thick: 0.7 },
+    { to: 23, big: ["dead", "dead", "tall"], low: ["rock", "fern", "spin"], thick: 0.85 },
+    { to: 99, big: ["tall"], low: ["fern", "bush", "fern"], thick: 1 }
+  ];
+  var things = [];
+  for (let z = 2.4; z < 150; z += 0.55) for (const side of [-1, 1]) {
+    const land = COUNTRY.find((c) => z / 3 < c.to), pick = (names) => {
+      const tone = names[Math.floor(rnd() * names.length)], set = P[tone];
+      return { tone, path: set[Math.floor(rnd() * set.length)] };
+    };
+    if (rnd() < land.thick * 0.8) things.push({ x: side * (1.75 + rnd() ** 1.3 * 7), z: z + rnd() * 0.5, k: 0.85 + rnd() * 0.35, ...pick(land.big) });
+    if (rnd() < 0.75) things.push({ x: side * (1 + rnd() ** 1.5 * 5), z: z + rnd() * 0.5, k: 0.7 + rnd() * 0.6, ...pick(land.low) });
+  }
+  things.sort((a, b) => b.z - a.z);
+  var bend = (z) => Math.sin(z * 0.21) * 1.1 + Math.sin(z * 0.083) * 1.4;
+  var MOON = { dusk: [[92, 116, 134], [86, 110, 130], [78, 102, 124], [70, 94, 118], [62, 86, 112]], near: [13, 21, 28], base: "#1B2A38", soil: "#0F1A22", soft: true };
+  var TONES = { gum: [104, 98, 82], tall: [112, 106, 90], dead: [122, 112, 96], grass: [122, 124, 74], fern: [84, 106, 70], spin: [140, 134, 86], bush: [82, 98, 70], rock: [118, 112, 104], mound: [146, 100, 68], post: [110, 98, 82] };
+  var PIC = Object.fromEntries(Object.entries(ART).map(([id, svg]) => {
+    const [, , w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number), img = new Image();
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/<svg [^>]*?viewBox/, `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="${Math.round(900 * h / w)}" viewBox`));
+    return [id, { img, tall: h / w }];
+  }));
+  function bushView(scene, marks = [], pal = MOON, glow = 1, spread = PACES, near0 = 2.7, front = false) {
+    const cv = document.createElement("canvas");
+    scene.prepend(cv);
+    let g = cv.getContext("2d"), sheet;
+    const dpr = Math.min(2, devicePixelRatio || 1), W2 = scene.clientWidth, H = scene.clientHeight;
+    cv.width = W2 * dpr;
+    cv.height = H * dpr;
+    const level = H * 0.45;
+    let horizon = level;
+    const f = Math.max(W2 * 0.82, H * 0.8);
+    const pass = (c, time, light) => {
+      const n = c / 3, i = Math.min(pal.dusk.length - 1.001, n / 6), dusk = mix(pal.dusk[Math.floor(i)], pal.dusk[Math.floor(i) + 1], i % 1).map((v) => Math.min(255, v * glow));
+      const soft = !!pal.soft, back = light ? soft ? [206, 208, 186] : [255, 240, 194] : dusk, near = light ? [92, 60, 18] : pal.near;
+      if (soft) {
+        const s = g.createLinearGradient(0, 0, 0, horizon);
+        s.addColorStop(0, light ? "#7F8F92" : pal.base);
+        s.addColorStop(1, light ? "#CDD2BE" : css(dusk));
+        g.fillStyle = s;
+        g.fillRect(0, 0, W2, horizon + 1);
+        if (!light && !scene.classList.contains("far")) moon();
+      } else if (light) {
+        const b = g.createRadialGradient(light.x, light.y, 0, light.x, light.y, light.r);
+        b.addColorStop(0, "#FFF6D6");
+        b.addColorStop(0.6, "#FFE9A8");
+        b.addColorStop(1, "#F0C158");
+        g.fillStyle = b;
+        g.fillRect(light.x - light.r, light.y - light.r, light.r * 2, light.r * 2);
+      } else {
+        const b = g.createLinearGradient(0, 0, 0, horizon);
+        b.addColorStop(0, pal.base);
+        b.addColorStop(1, css(dusk, 0.85));
+        g.fillStyle = pal.base;
+        g.fillRect(0, 0, W2, H);
+        g.fillStyle = b;
+        g.fillRect(0, 0, W2, horizon + 1);
+      }
+      const soil = g.createLinearGradient(0, horizon, 0, H);
+      soil.addColorStop(0, light ? soft ? "#B9B48E" : "#EFCB74" : css(mix(dusk, pal.near, 0.35)));
+      soil.addColorStop(light ? 1 : 0.55, light ? soft ? "#77704E" : "#9A6C22" : pal.soil);
+      g.fillStyle = soil;
+      g.fillRect(0, horizon, W2, H - horizon);
+      const at = (z) => W2 / 2 + (bend(z) - bend(c)) * f / (z - c);
+      g.beginPath();
+      const L = [], R = [];
+      for (let d = 0.8; d < 40; d *= 1.16) {
+        const y = horizon + f / d, x = at(c + d), w = 0.62 * f / d;
+        L.push([x - w, y]);
+        R.push([x + w, y]);
+      }
+      [...L, ...R.reverse()].forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y));
+      g.fillStyle = soft ? light ? "rgb(214 194 150 / .85)" : "rgb(150 176 192 / .26)" : light ? "rgb(255 236 178 / .75)" : css(mix(dusk, [0, 0, 0], 0.3), 0.5);
+      g.fill();
+      const m = (scene.classList.contains("hidefires") ? [] : marks).map((k) => ({ ...k, z: k.at * spread + near0 })).filter((k) => k.z - c > 1.2 && k.z - c < SEEN + 14).sort((a, b) => b.z - a.z);
+      const flag = (k) => {
+        const d = k.z - c, s = f / d, x = at(k.z) + k.side * s, y = horizon + s, o = Math.min(1, (SEEN + 14 - d) / 6);
+        g.globalAlpha = o;
+        if (k.kind === "fire") {
+          const fl = 1 + Math.sin(time / 90 + k.at) * 0.1;
+          if (!light) {
+            const b = g.createRadialGradient(x, y - s * 0.15, 0, x, y - s * 0.15, s * 1.5 + 10);
+            b.addColorStop(0, "rgb(255 140 40 / .6)");
+            b.addColorStop(1, "rgb(255 120 30 / 0)");
+            g.fillStyle = b;
+            g.fillRect(x - s * 2 - 10, y - s * 2 - 10, s * 4 + 20, s * 3 + 20);
+          }
+          const e = Math.max(s * 0.34, 5) * fl;
+          for (const [q2, col] of [[1, "#F0561D"], [0.68, "#FFB000"], [0.36, "#FFF3C4"]]) {
+            g.fillStyle = col;
+            g.beginPath();
+            g.moveTo(x - e * 0.5 * q2, y);
+            g.quadraticCurveTo(x - e * 0.55 * q2, y - e * 0.6 * q2, x, y - e * 1.5 * q2);
+            g.quadraticCurveTo(x + e * 0.55 * q2, y - e * 0.6 * q2, x + e * 0.5 * q2, y);
+            g.fill();
+          }
+        } else {
+          g.fillStyle = "#4FE8BE";
+          g.fillRect(x - Math.max(1.2, s * 0.035), y - s * 0.95, Math.max(2.4, s * 0.07), s * 0.95);
+        }
+        if (d > 15) {
+          g.globalAlpha = 1;
+          return;
+        }
+        const size = Math.min(19, Math.max(12, s * 0.2));
+        g.font = `800 ${size}px Archivo, sans-serif`;
+        g.textAlign = "center";
+        const ty = Math.max(size, y - Math.max(s * (k.kind === "fire" ? 0.62 : 1.03), 18));
+        g.lineWidth = 4;
+        g.lineJoin = "round";
+        g.strokeStyle = "rgb(0 0 0 / .8)";
+        g.strokeText(k.name, x, ty);
+        g.fillStyle = k.kind === "you" ? "#4FE8BE" : "#FFF3CF";
+        g.fillText(k.name, x, ty);
+        g.globalAlpha = 1;
+      };
+      let q = 0;
+      for (const o of things) {
+        const d = o.z - c;
+        if (d > SEEN) continue;
+        if (d < 0.75) break;
+        while (!front && q < m.length && m[q].z > o.z) flag(m[q++]);
+        const s = f / d * o.k, x = at(o.z) + o.x * f / d;
+        if (x < -s * 2.4 || x > W2 + s * 2.4) continue;
+        if (light && Math.abs(x - light.x) > light.r + s * 2.4) continue;
+        const t = Math.min(1, d / SEEN);
+        g.fillStyle = css(mix(soft && light ? TONES[o.tone] : near, back, light ? t ** 0.62 * 0.93 : t ** 0.8 * 0.8), Math.min(1, (SEEN - d) / 4));
+        g.save();
+        g.translate(x, horizon + f / d);
+        g.scale(s, s);
+        g.fill(o.path);
+        g.restore();
+      }
+      while (q < m.length) flag(m[q++]);
+    };
+    function moon() {
+      const x = W2 * 0.6, y = H > 200 ? Math.max(84, H * 0.22) : H * 0.2, r = Math.min(17, H * 0.06 + 4), m = g.createRadialGradient(x, y, r, x, y, r * 8);
+      m.addColorStop(0, "rgb(222 234 240 / .42)");
+      m.addColorStop(0.35, "rgb(190 210 222 / .14)");
+      m.addColorStop(1, "rgb(190 210 222 / 0)");
+      g.fillStyle = m;
+      g.fillRect(x - r * 8, y - r * 8, r * 16, r * 16);
+      g.fillStyle = "#EEF3F0";
+      g.beginPath();
+      g.arc(x, y, r, 0, 7);
+      g.fill();
+      g.fillStyle = "rgb(196 208 208 / .55)";
+      for (const [a, c, k] of [[-0.3, -0.2, 0.28], [0.3, 0.25, 0.2], [0.1, -0.45, 0.13]]) {
+        g.beginPath();
+        g.arc(x + a * r, y + c * r, k * r, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = "rgb(226 236 240 / .55)";
+      for (let i = 0; i < 16; i++) g.fillRect((i * 97 + 31) % W2, (i * 53 + 9) % (horizon * 0.55), 1.4, 1.4);
+    }
+    function place(b, lit, front2) {
+      const { x, y, w } = b, shade = (c, k) => css([c[0] * k, c[1] * k, c[2] * k]), ink = (tone, k = 1) => lit ? shade(TONES[tone], k) : shade(pal.near, front2 ? 1 : 1.5);
+      const put = (kind, i, px, py, s, k = 1) => {
+        g.fillStyle = ink(kind, k);
+        g.save();
+        g.translate(px, py);
+        g.scale(s, s);
+        g.fill(P[kind][i % P[kind].length]);
+        g.restore();
+      };
+      if (b.id === "perch") {
+        if (front2) return;
+        const top = -20, foot = Math.max(b.ground ?? H + 40, y), tx = x + w * 0.3, tw = w * 0.11;
+        g.fillStyle = ink("gum");
+        g.beginPath();
+        g.moveTo(tx - tw, top);
+        g.quadraticCurveTo(tx - tw * 1.05, (top + foot) / 2, tx - tw * 1.7, foot);
+        g.lineTo(tx + tw * 1.8, foot);
+        g.quadraticCurveTo(tx + tw * 1.1, (top + foot) / 2, tx + tw, top);
+        g.fill();
+        g.beginPath();
+        g.moveTo(tx, y - w * 0.1);
+        g.quadraticCurveTo(x - w * 0.1, y - w * 0.05, x - w * 0.85, y - w * 0.16);
+        g.quadraticCurveTo(x - w * 0.1, y + w * 0.09, tx, y + w * 0.07);
+        g.fill();
+        g.beginPath();
+        g.moveTo(tx, y - w * 1.02);
+        g.quadraticCurveTo(tx + w * 0.4, y - w * 1.15, tx + w * 0.7, y - w * 1.6);
+        g.quadraticCurveTo(tx + w * 0.35, y - w * 1.02, tx, y - w * 0.86);
+        g.fill();
+        return;
+      }
+      if (b.id === "platypus") {
+        if (!front2) {
+          g.fillStyle = lit ? "#7E9A97" : "rgb(120 150 170 / .5)";
+          g.beginPath();
+          g.ellipse(x + w * 0.05, y + w * 0.02, w * 0.92, w * 0.15, 0, 0, 7);
+          g.fill();
+          put("fern", 1, x + w * 0.72, y - w * 0.03, w * 0.3);
+          put("grass", 0, x - w * 0.78, y, w * 0.42);
+        } else {
+          g.strokeStyle = lit ? "rgb(232 240 226 / .8)" : "rgb(190 212 224 / .5)";
+          g.lineWidth = Math.max(1, w * 0.012);
+          for (const [a, c, k] of [[-0.12, 0.035, 0.42], [0.2, 0.075, 0.3], [-0.45, 0.09, 0.16]]) {
+            g.beginPath();
+            g.ellipse(x + a * w, y + c * w, k * w, w * 0.018, 0, 0, Math.PI);
+            g.stroke();
+          }
+        }
+        return;
+      }
+      if (b.id === "wombat") {
+        if (!front2) {
+          g.fillStyle = ink("mound");
+          g.beginPath();
+          g.ellipse(x + w * 0.52, y + w * 0.02, w * 0.5, w * 0.46, 0, Math.PI, 0);
+          g.fill();
+          g.fillStyle = lit ? "#3A2A1E" : "#080D12";
+          g.beginPath();
+          g.ellipse(x + w * 0.5, y + w * 0.02, w * 0.27, w * 0.29, 0, Math.PI, 0);
+          g.fill();
+        } else {
+          put("grass", 1, x - w * 0.42, y + w * 0.05, w * 0.3);
+          put("grass", 2, x + w * 0.1, y + w * 0.06, w * 0.24);
+        }
+        return;
+      }
+      if (b.id === "echidna") {
+        if (!front2) {
+          put("mound", 0, x + w * 0.5, y, w * 0.5);
+          put("mound", 1, x - w * 0.62, y - w * 0.02, w * 0.32, 1.05);
+        } else {
+          put("grass", 0, x + w * 0.34, y + w * 0.05, w * 0.3);
+          put("grass", 3, x - w * 0.3, y + w * 0.05, w * 0.2);
+        }
+        return;
+      }
+      if (b.id === "parrot") {
+        if (!front2) {
+          put("spin", 0, x + w * 0.5, y + w * 0.02, w * 0.66);
+          put("spin", 1, x - w * 0.62, y, w * 0.5, 1.08);
+        } else {
+          put("spin", 2, x - w * 0.2, y + w * 0.09, w * 0.26, 0.85);
+          put("spin", 1, x + w * 0.3, y + w * 0.1, w * 0.32, 0.85);
+        }
+        return;
+      }
+      if (b.id === "tiger") {
+        if (!front2) {
+          put("rock", 0, x + w * 0.5, y, w * 0.3);
+          put("fern", 2, x - w * 0.56, y, w * 0.3);
+        } else {
+          put("fern", 0, x + w * 0.4, y + w * 0.06, w * 0.2, 0.85);
+          put("grass", 1, x - w * 0.2, y + w * 0.05, w * 0.2);
+        }
+        return;
+      }
+      if (front2) {
+        put("grass", 0, x - w * 0.25, y + w * 0.06, w * 0.32);
+        put("grass", 2, x + w * 0.3, y + w * 0.07, w * 0.36);
+      }
+    }
+    return { W: W2, H, horizon: level, bob(by) {
+      horizon = level + by;
+    }, draw(c, time, light, beasts = []) {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pass(c, time, null);
+      if (!light) return;
+      if (pal.soft) {
+        for (const b of beasts) {
+          g.globalAlpha = b.home ?? 1;
+          place(b, false, false);
+          place(b, false, true);
+          g.globalAlpha = 1;
+        }
+        const other = sheet ??= Object.assign(document.createElement("canvas"), { width: cv.width, height: cv.height }), main = g;
+        g = other.getContext("2d");
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, W2, H);
+        const wide = { ...light, r: light.r * 1.25 };
+        g.save();
+        g.beginPath();
+        g.arc(wide.x, wide.y, wide.r, 0, 7);
+        g.clip();
+        pass(c, time, wide);
+        for (const b of beasts) {
+          const k = PIC[`${b.id}-soft`];
+          g.globalAlpha = b.home ?? 1;
+          place(b, true, false);
+          if (!b.away && k.img.complete && k.img.naturalWidth) g.drawImage(k.img, b.x - b.w / 2, b.y - b.w * k.tall, b.w, b.w * k.tall);
+          place(b, true, true);
+          g.globalAlpha = 1;
+        }
+        g.restore();
+        const fall = g.createRadialGradient(wide.x, wide.y, 0, wide.x, wide.y, wide.r);
+        fall.addColorStop(0, "rgb(255 240 206 / .22)");
+        fall.addColorStop(0.55, "rgb(255 226 170 / .1)");
+        fall.addColorStop(1, "rgb(40 34 24 / .4)");
+        g.globalCompositeOperation = "source-atop";
+        g.fillStyle = fall;
+        g.fillRect(0, 0, W2, H);
+        g.globalCompositeOperation = "destination-in";
+        const edge = g.createRadialGradient(wide.x, wide.y, 0, wide.x, wide.y, wide.r);
+        edge.addColorStop(0, "#000");
+        edge.addColorStop(0.62, "rgb(0 0 0 / .97)");
+        edge.addColorStop(0.82, "rgb(0 0 0 / .55)");
+        edge.addColorStop(1, "rgb(0 0 0 / 0)");
+        g.fillStyle = edge;
+        g.fillRect(0, 0, W2, H);
+        g.globalCompositeOperation = "source-over";
+        g = main;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.drawImage(other, 0, 0);
+        return;
+      }
+      const halo = g.createRadialGradient(light.x, light.y, light.r * 0.9, light.x, light.y, light.r * 1.7);
+      halo.addColorStop(0, "rgb(255 183 60 / .34)");
+      halo.addColorStop(1, "rgb(255 183 60 / 0)");
+      g.fillStyle = halo;
+      g.fillRect(0, 0, W2, H);
+      g.save();
+      g.beginPath();
+      g.arc(light.x, light.y, light.r, 0, 7);
+      g.clip();
+      pass(c, time, light);
+      for (const b of beasts) {
+        const k = PIC[b.id];
+        if (k.img.complete && k.img.naturalWidth) g.drawImage(k.img, b.x - b.w / 2, b.y - b.w * k.tall, b.w, b.w * k.tall);
+      }
+      g.restore();
+    } };
+  }
+  function journey(scene, score, friends, { search, ms, pal, light: size, onFound }) {
+    const t = TIERS[tierOf(score)], bear = t.id === "bear", view = bushView(scene, friends, pal, search ? 1 : 1.25), { W: W2, H, horizon } = view, soft = !!pal.soft, art = soft && bear ? "perch" : t.id, tall = PIC[art].tall;
+    const floor = horizon + H * (search ? 0.2 : 0.3), lamp = Math.min(W2 * 0.42, size, (floor - 2) / 1.55), size0 = soft && bear ? 158 : t.w, small = size0 / 288 * (soft ? 126 : 112), big = size0 / 288 * (soft ? bear ? 1.75 : 1.5 : 1.55) * lamp;
+    const endX = search ? W2 / 2 : W2 * 0.66;
+    const off = search ? { x: soft ? W2 / 2 + (Math.random() < 0.5 ? -1 : 1) * W2 * (0.22 + Math.random() * 0.07) : W2 * (0.18 + Math.random() * 0.64), y: soft && bear ? 14 + small * tall : bear ? 34 + small * tall : horizon + H * (0.09 + Math.random() * 0.1) } : { x: endX, y: bear ? -10 : floor + 4 };
+    const near = { x: endX, y: soft && bear ? floor - lamp * 0.5 + big * tall / 2 : bear ? floor - lamp * 0.55 + big * tall / 2 : floor + 4 };
+    let stage = "walk", close = 0, wait = 0, began = 0, deep = 0;
+    const born = performance.now(), time = calm ? 0 : ms;
+    const beast = () => {
+      const k = close * close * (3 - 2 * close), w = search ? small + (big - small) * k : big;
+      return { id: art, ground: horizon + H * 0.14 + H * 0.5 * k, x: off.x + (near.x - off.x) * k, y: off.y + (near.y - off.y) * (bear && !soft ? close ** 3 : k), w, away: !here, home: homely };
+    };
+    const LOOK = 2900, LAST = 6 / 7, beam = Math.min(46, H * 0.17), stopR = Math.min(W2 * 0.22, H * 0.3), stopY = horizon + H * 0.2, m = off.x < W2 / 2 ? 1 : -1, tilt = () => (Math.random() - 0.5) * 0.07;
+    let swept = 0, here = false, homely = 0;
+    const body = { x: off.x, y: off.y - small * tall / 2, w: small / 2 + beam * 1.25 + 14, h: small * tall / 2 + beam * 1.25 + 12 };
+    const way = [[0, 0], [0.15, 0.8], [0.38, 0.6], [0.3, 0.24], [0.04, 0.17], [0.12, 0.6], [-0.14, 0.92]].map(([px, py], i) => i ? { x: W2 / 2 + m * W2 * (px + tilt()), y: H * (py + tilt() * 0.6) } : { x: W2 / 2, y: stopY });
+    way.push({ x: body.x, y: body.y });
+    const smooth = (v) => {
+      const c = Math.max(0, Math.min(1, v));
+      return c * c * (3 - 2 * c);
+    };
+    const SWAY = W2 * 0.11, stride = (k) => {
+      const s = smooth((k - 0.3) / 0.7), turn = 2 * Math.PI * (k - 1) * 1.15;
+      return { x: W2 / 2 + m * SWAY * Math.sin(turn), y: horizon + H * 0.06 + (stopY - horizon - H * 0.06) * s + H * 0.035 * Math.sin(turn * 2), r: wideR + (stopR - wideR) * s };
+    };
+    const wideR = Math.min(W2 * 0.3, H * 0.42);
+    const lead = () => {
+      const v = LOOK / 7 / time, a = stride(1), b = stride(0.98), c = way[1];
+      return { x: c.x - 2 * (a.x - b.x) / 0.02 * v, y: c.y - 2 * (a.y - b.y) / 0.02 * v };
+    };
+    const look = (t2) => {
+      const at = Math.min(6.999, t2 * 7), i = Math.floor(at), f = at - i, q = (n) => n < 0 ? lead() : way[Math.min(7, n)], a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2);
+      const bend2 = (o, n, e, l) => 0.5 * (2 * n + (e - o) * f + (2 * o - 5 * n + 4 * e - l) * f * f + (3 * n - o - 3 * e + l) * f ** 3);
+      let x = bend2(a.x, b.x, c.x, d.x), y = bend2(a.y, b.y, c.y, d.y);
+      const dx = (x - body.x) / body.w, dy = (y - body.y) / body.h, inside = Math.hypot(dx, dy) || 1e-3, hold = 1 - smooth((t2 - LAST) * 14);
+      if (inside < 1) {
+        x += (dx / inside - dx) * body.w * hold;
+        y += (dy / inside - dy) * body.h * hold;
+      }
+      return { x, y, r: beam + (stopR - beam) * (1 - smooth(t2 * 3.2)) };
+    };
+    let landed = 0, glow = 0;
+    const eyeAt = { x: (art === "perch" ? 0.33 : t.ex) - 0.5, y: 1 - (art === "perch" ? 0.29 : t.ey) };
+    const land = () => {
+      landed = performance.now();
+      scene.classList.add("found");
+      if (search) scene.classList.add("hidefires");
+      onFound?.();
+    };
+    const follow = (x, y, r) => {
+      const b = beast(), k = close * close * (3 - 2 * close), midY = b.y - b.w * tall / 2;
+      if (stage === "found" && swept && !landed) {
+        const t2 = (performance.now() - swept) / LOOK, l = look(Math.min(1, t2)), snug = Math.min(lamp, Math.max(56, b.w * 0.68));
+        light.aim(l.x, l.y, beam + (snug - beam) * smooth((t2 - LAST) * 7));
+        if (t2 >= 1 && Math.hypot(x - b.x, y - midY) < 12) {
+          light.pace(0.075);
+          land();
+        }
+      } else if (stage === "found") {
+        const snug = Math.min(lamp, Math.max(56, b.w * 0.68));
+        light.aim(b.x + (endX - b.x) * k, midY + (floor - lamp * 0.55 - midY) * k, snug + (lamp - snug) * k);
+        if (!landed && (calm || Math.hypot(x - b.x, y - midY) < 10)) land();
+      }
+      if (!here && Math.hypot(Math.max(0, Math.abs(x - b.x) - b.w / 2), Math.max(0, Math.abs(y - midY) - b.w * tall / 2)) > r * 1.25) here = true;
+      const pair = scene.querySelector(".eyes.own");
+      if (!pair) return;
+      const ex = b.x + eyeAt.x * b.w, ey = b.y - b.w * tall * eyeAt.y, u = Math.max(0, Math.min(1, ((Math.hypot(ex - x, ey - y) - r) / r + 0.28) / 0.56)), shine = here ? u * u * (3 - 2 * u) : 0;
+      glow = stage === "found" ? Math.min(glow, Math.max(shine, glow - 0.04)) : Math.min(shine, glow + 0.06);
+      pair.style.left = `${ex}px`;
+      pair.style.top = `${ey}px`;
+      pair.style.opacity = String(glow);
+      if (landed && glow < 0.01) pair.remove();
+    };
+    const find = () => {
+      if (stage === "found") return;
+      if (stage === "walk") {
+        stage = "search";
+        deep = score * PACES;
+        view.bob(0);
+      }
+      stage = "found";
+      clearTimeout(wait);
+      if (soft && search) {
+        here = true;
+        if (!swept) light.pace(0.075, 8e-3);
+        return;
+      }
+      light.aim(endX, floor - lamp * 0.55, lamp);
+      scene.classList.add("found");
+      if (search) scene.classList.add("hidefires");
+      scene.querySelectorAll(".eyes").forEach((e) => e.remove());
+      onFound?.();
+    };
+    const arrive = () => {
+      if (stage !== "walk") return;
+      if (!search) return find();
+      stage = "search";
+      began = performance.now();
+      deep = score * PACES;
+      view.bob(0);
+      scene.insertAdjacentHTML("beforeend", eyes((off.x + ((art === "perch" ? 0.33 : t.ex) - 0.5) * small) / W2, (off.y - small * tall * (1 - (art === "perch" ? 0.29 : t.ey))) / H, 7, `${bear ? "red" : ""}${soft ? " own" : ""}`));
+      if (!soft) {
+        light.aim(off.x < W2 / 2 ? W2 * 0.86 : W2 * 0.14, floor, 50, true);
+        wait = window.setTimeout(find, calm ? 0 : 7e3);
+        return;
+      }
+      if (calm) {
+        here = true;
+        find();
+        return;
+      }
+      swept = performance.now();
+      wait = window.setTimeout(find, LOOK * LAST);
+      light.pace(0.17);
+    };
+    scene.addEventListener("pointerdown", () => {
+      if (stage === "walk") arrive();
+      else if (stage === "search" && soft) {
+        swept = 0;
+        light.pace(0.07);
+        clearTimeout(wait);
+        wait = window.setTimeout(find, 5e3);
+      }
+    });
+    const light = torch(scene, Math.min(W2 * 0.3, H * 0.42), (x, y, r) => {
+      if (stage === "walk") {
+        const k = time ? Math.min(1, (performance.now() - born) / time) : 1, e = k * (2 - k);
+        deep = e * score * PACES;
+        view.bob(k < 1 ? Math.abs(Math.sin(e * score * 120 / SECONDS / 4 * Math.PI)) * 4 : 0);
+        if (k === 1) arrive();
+      } else if (stage === "search" && (!soft || light.held()) && performance.now() - began > 350 && Math.hypot(x - off.x, y - off.y + small * tall / 2) < 40) find();
+      if (soft && search) {
+        const k = time ? (performance.now() - born) / time : 1;
+        homely = stage === "walk" ? Math.max(0, Math.min(1, (k - 0.6) / 0.4)) : Math.min(1, homely + 0.08);
+        if (stage === "walk" && time) {
+          const l = stride(Math.min(1, k));
+          light.aim(l.x, l.y, l.r);
+        } else if (stage === "search" && swept) {
+          const l = look((performance.now() - swept) / LOOK);
+          light.aim(l.x, l.y, l.r, true, false);
+        }
+        if (stage !== "walk") follow(x, y, r);
+        if (landed) close = calm ? 1 : Math.min(1, close + 0.022);
+      } else if (stage === "found") close = calm ? 1 : Math.min(1, close + (bear ? 0.045 : 0.035));
+      if (soft && bear && stage === "found") view.bob(H * 0.34 * close * close * (3 - 2 * close));
+      view.draw(deep, performance.now(), { x, y, r }, stage === "walk" && !homely ? [] : [beast()]);
+    }, false);
+    light.aim(W2 / 2, horizon + H * 0.06, Math.min(W2 * 0.3, H * 0.42));
+    if (soft && search) light.pace(0.15, 0.02);
+    return () => {
+      light.stop();
+      clearTimeout(wait);
+    };
+  }
+
+  // src/app/main.ts
+  var root = document.getElementById("app");
+  document.body.classList.add("moon");
+  var leave = () => {
+  };
+  function show(screen) {
+    leave();
+    leave = () => {
+    };
+    leave = screen() ?? (() => {
+    });
+  }
+  var on = (query, run) => root.querySelector(query)?.addEventListener("click", run);
+  var todays = () => store.rounds("daily").find((r) => r.day === utcDay(Date.now()));
+  var before = (round) => store.history("daily").filter((r) => r.day < round.day);
+  function message(saved) {
+    const t = TIERS[tierOf(saved.score)], name = t.id === "tiger" ? t.name : t.name.toLowerCase();
+    return shareText(saved, before(saved), pageLink(), [`🔦 Spotted ${/^[aeiou]/.test(name) ? "an" : "a"} ${name}`, betterThan(saved)].filter(Boolean));
+  }
+  var HOMES = [["kangaroo", 0.36, 0.6, 50], ["parrot", 0.82, 0.72, 62], ["platypus", 0.64, 0.9, 112], ["echidna", 0.2, 0.86, 92]];
+  var home = () => show(() => {
+    const day = utcDay(Date.now()), now = todays();
+    homeScreen(root, now, { start, progress: () => progress() });
+    const plain = root.querySelector("#share");
+    if (plain && now) {
+      const share = plain.cloneNode(true);
+      plain.replaceWith(share);
+      onShare(share, () => message(now));
+    }
+    const main = el(root, ".home"), top = document.createElement("div");
+    top.className = "scene sky";
+    top.dataset.high = "1";
+    main.classList.add("dark");
+    main.prepend(top);
+    const view = bushView(top, [], MOON), beasts = HOMES.map(([id, x, y, w]) => ({ id, x: x * view.W, y: y * view.H, w }));
+    for (const b of beasts) {
+      const t = TIERS.find((k) => k.id === b.id);
+      top.insertAdjacentHTML("beforeend", eyes((b.x + (t.ex - 0.5) * b.w) / view.W, (b.y - b.w * 0.3) / view.H, 8));
+    }
+    top.insertAdjacentHTML("beforeend", eyes(0.2, 0.16, 9, "shy"));
+    const light = torch(top, Math.min(80, innerWidth * 0.2), (x, y, r) => view.draw(0, 0, { x, y, r }, beasts));
+    const check = window.setInterval(() => {
+      if (utcDay(Date.now()) !== day) home();
+    }, 5e3);
+    return () => {
+      clearInterval(check);
+      light.stop();
+    };
+  });
+  var progress = (kind = 0) => show(() => {
+    progressScreen(root, home, kind);
+    scrollTo(0, 0);
+  });
+  function start(kind) {
+    if (resume()) return;
+    if (kind === "daily" && todays()) return home();
+    const day = utcDay(Date.now());
+    const begin = () => play({
+      kind,
+      day,
+      seed: kind === "daily" ? dailySeed(day) : `practice:${randomId()}`,
+      startedAt: 0,
+      entries: [],
+      autoClear: store.autoClear(),
+      keys: 0,
+      taps: 0,
+      rules: RULES_VERSION,
+      questions: QUESTIONS_VERSION
+    }, false);
+    const past = store.race() ? rivals(kind) : [], rounds = past.some((r) => r.score) ? past.length : 0;
+    if (!rounds || store.raceExplained()) return begin();
+    store.setRaceExplained();
+    show(() => raceIntro(root, rounds, begin));
+  }
+  function play(round, resuming) {
+    const earlier = store.history(round.kind);
+    scrollTo(0, 0);
+    show(() => {
+      const stop = playScreen(root, round, resuming, (f) => results(f, earlier), home);
+      const sky = document.createElement("div");
+      sky.className = "scene far";
+      el(root, ".stage").prepend(sky);
+      const view = bushView(sky, [], MOON);
+      view.draw(0, 0, { x: view.W / 2, y: view.H * 0.8, r: view.W * 0.34 });
+      return stop;
+    });
+  }
+  function results(f, earlier = store.history(f.saved.kind).filter((r) => r.finishedAt !== f.saved.finishedAt)) {
+    const { saved, result } = f;
+    if (saved.kind === "practice") return show(() => resultScreen(root, f, earlier, { practise: () => start("practice"), progress: () => progress(), home }));
+    show(() => {
+      const at = tierOf(saved.score), t = TIERS[at], next = TIERS[at + 1], all = [...earlier, saved], scores = all.map((r) => r.score);
+      const usual = earlier.length ? Math.round(mean(earlier.slice(-30).map((r) => r.score))) : null;
+      const averages = [[7, "7-game average"], [30, "30-game average"]].filter(([n]) => scores.length >= n).map(([n, name]) => [name, mean(scores.slice(-n)).toFixed(1)]);
+      const panels = [
+        () => `<div id="everyone">${everyoneHtml(saved, usual)}</div>`,
+        () => `<h2>Daily rounds</h2>${all.length > 1 ? historyChart(all, { show: 30, height: 150, byDate: true }) : ""}${facts([...averages.length ? averages : [["Average so far", mean(scores).toFixed(1)]], ["Best", Math.max(...scores)]])}<button class="link" id="progress">Progress</button>`,
+        () => `${sections(result.sections, earlier)}${facts([["Longest run", result.longestRun], ["Wrong", saved.misses], ["Days running", dayStreak(all.map((r) => r.day), saved.day)]])}`
+      ];
+      root.innerHTML = `<main class="result"><header>${brand}<span>Round ${roundNumber(Date.parse(saved.day))}</span></header>
+      <div class="score"><h1>${saved.score}</h1><div class="verdict"><p>${comparison(saved.score, earlier)}</p></div></div>${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
+      <div class="scene big"><p class="name"></p></div>
+      <div class="actions"><button class="main" id="share">Share</button></div>${tabs("panel", ["Everyone", "You", "Pace"], 0)}<section class="panel"></section>
+      <div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div></main>`;
+      const panel = el(root, ".panel");
+      let shown = 0;
+      const open = (i) => {
+        shown = i;
+        panel.innerHTML = panels[i]();
+        root.querySelectorAll("#panel [data-tab]").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+        on("#progress", () => progress());
+      };
+      open(0);
+      el(root, "#panel").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-tab]");
+        if (b) open(+b.dataset.tab);
+      });
+      onShare(root.querySelector("#share"), () => message(saved));
+      on("#again", () => start("practice"));
+      on("#home", home);
+      let here = true;
+      void count(saved).then(() => {
+        if (here && shown === 0) open(0);
+      });
+      scrollTo(0, 0);
+      focusMain(root);
+      const stop = journey(el(root, ".scene"), saved.score, [], { search: true, ms: 2e3, pal: MOON, light: 136, onFound() {
+        el(root, ".name").innerHTML = `${t.name}${t.note ? ` <i>${t.note}</i>` : ""}${next ? `<span>+${next.from - saved.score}</span>` : ""}`;
+      } });
+      return () => {
+        here = false;
+        stop();
+      };
+    });
+  }
+  addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") document.documentElement.classList.add("touch");
+  }, true);
+  function resume() {
+    const active = store.active();
+    if (!active) return false;
+    if (active.rules !== RULES_VERSION || questionsVersion(active) !== QUESTIONS_VERSION) {
+      store.setActive(null);
+      return false;
+    }
+    if (Date.now() - active.startedAt < ROUND_MS) play(active, true);
+    else results(finish(active));
+    return true;
+  }
+  if (!resume()) home();
+})();
+</script>
+</body>
+</html>

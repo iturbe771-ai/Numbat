@@ -1,0 +1,37 @@
+/* The bush, and the moonlit palette. Loaded after style.css. */
+.home .pair{margin-top:0}
+.scene{position:relative;overflow:hidden;touch-action:none}.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eyes{position:absolute;display:flex;gap:calc(var(--s)*1.05);transform:translate(-50%,-50%);pointer-events:none}.eyes i{width:var(--s);height:var(--s);border-radius:50%;background:#FFB000;box-shadow:0 0 var(--s) #FFB000}.eyes.shy i,.eyes.red i{background:#FF4A2E;box-shadow:0 0 var(--s) #FF4A2E}
+.panel{margin-top:0!important;border-top:0!important;padding-top:20px!important;min-height:270px}.panel .link{display:block;margin-top:10px}.panel .facts{margin-top:18px}.panel .pace{margin:0;padding:0;border:0}
+.result .tabs button{font-size:15px;padding:0 2px}
+.stage{isolation:isolate}
+.far{position:absolute!important;z-index:-2;left:-24px;right:-24px;top:0;bottom:6px;pointer-events:none}
+/* --- layout */
+.moon{background:var(--ground)}
+.moon .main{background:#FFE9A8;color:#0A0806;border-radius:32px}.moon .second{border-radius:26px}.moon .pad button{border-radius:32px}
+.moon .score h1,.moon .home h1,.moon .hud b{font-stretch:62%;letter-spacing:-.03em}
+.moon .strip .past:not(.one,.two){background:#6A5630}.moon .pad .down,.moon dialog .second{background:#5C471F}
+.moon .chart circle{fill:#A58C55}.moon .chart .last{fill:#FFE9A8}.moon figcaption .kd::before{background:#A58C55}.moon .dist rect{fill:#6B5426}.moon .dist .mine{fill:#FFB000}
+.moon .sections .behind b{box-shadow:inset 0 0 0 2px #7A6335}.moon .sections .ahead b{background:#FFE9A8}.moon .sections .level b{background:#C98A2B}
+.moon .tabs [aria-pressed=true]{color:#0A0806}
+.moon .home.dark .sky{height:min(43vh,360px);margin:0 -24px;order:-1}.moon .home.dark header{position:absolute;left:24px;right:24px;top:24px;z-index:2;max-width:432px;margin:auto}.moon .home{position:relative;padding-top:0}
+.moon .home .round{margin-top:14px}.moon .home h1{font-size:92px;margin:2px 0 0}.moon .home .lead{font-size:20px;margin:8px 0 10px}.moon .home .main{margin-top:14px}
+.moon .big{height:min(33vh,270px);margin:12px -24px 0}.moon .result .score{margin:10px 0 16px;justify-content:center}.moon .result .score h1{font-size:min(38vw,150px)}.moon .verdict{flex:none;max-width:170px}
+.name{position:absolute;left:24px;right:24px;bottom:4px;text-align:center;font-weight:800;font-size:20px;opacity:0;transition:opacity .3s}.name span{position:absolute;right:0;bottom:2px;font-size:14px;color:#FFB000}.found .name{opacity:1}
+.moon .actions{margin:16px 0 0}.moon .result header{margin-bottom:8px}
+
+/* --- moonlight palette */
+.moon{--ground:#111B23;--panel:#1E2C37;--line:#2D3E4B;--ink:#EDF1EA;--dim:#A3B5BB;--mint:#A8D8BF;--amber:#E9BE83;--mark:#3C5160;--red:#F08A7C}
+html:has(.moon){background:#111B23}
+.moon .main{background:#F1DFB4;color:#17222B}.moon .home h1,.moon .score h1,.moon .hud b{color:var(--ink)}.moon .hud #score{color:var(--mint)}
+.moon .strip .past:not(.one,.two){background:#5E7686}.moon .pad .down,.moon dialog .second{background:#3A5060}
+.moon .chart circle{fill:#7F98A6}.moon .chart .last{fill:var(--ink)}.moon figcaption .kd::before{background:#7F98A6}.moon .dist rect{fill:#4A6272}.moon .dist .mine{fill:var(--mint)}
+.moon .sections .behind b{box-shadow:inset 0 0 0 2px #6C8493}.moon .sections .ahead b{background:var(--mint)}.moon .sections .level b{background:var(--amber)}
+.moon .tabs [aria-pressed=true],.moon .sections .ahead b,.moon .sections .level b{color:#17222B}
+.moon .name span{color:var(--amber)}
+.moon .far{opacity:.4;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+.moon .sky canvas,.moon .big canvas{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}.moon .big{height:min(37vh,310px)}
+.moon .name{text-shadow:0 1px 6px #0B1218,0 0 3px #0B1218}
+.moon .eyes i{background:#F3DFA6;box-shadow:0 0 var(--s) #E8C877}.moon .eyes.shy i,.moon .eyes.red i{background:#FF7A62;box-shadow:0 0 var(--s) #FF6A50}
+
+.name i{font-style:normal;font-weight:500;font-size:14px;color:var(--dim)}
