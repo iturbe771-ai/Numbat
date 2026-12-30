@@ -97,7 +97,7 @@ function results(f: Finished, earlier = store.history(f.saved.kind).filter((r) =
       () => `<h2>Daily rounds</h2>${all.length > 1 ? historyChart(all, { show: 30, height: 150, byDate: true }) : ''}${facts([...(averages.length ? averages : [['Average so far', mean(scores).toFixed(1)] as const]), ['Best', Math.max(...scores)]])}<button class="link" id="progress">Progress</button>`,
       () => `${sections(result.sections, earlier)}${facts([['Longest run', result.longestRun], ['Wrong', saved.misses], ['Days running', dayStreak(all.map((r) => r.day), saved.day)]])}`];
     root.innerHTML = `<main class="result"><header>${brand}<span>Round ${roundNumber(Date.parse(saved.day))}</span></header>
-      <div class="score"><h1>${saved.score}</h1><div class="verdict"><p>${comparison(saved.score, earlier)}</p></div></div>${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
+      <div class="score"><h1>${saved.score}</h1><div class="verdict"><p>${comparison(saved, earlier)}</p></div></div>${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
       <div class="scene big"><p class="name"></p></div>
       <div class="actions"><button class="main" id="share">Share</button></div>${tabs('panel', ['Everyone', 'Country', 'Friends', 'You', 'Pace'], 0)}<section class="panel"></section>
       <div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div></main>`;
@@ -108,7 +108,7 @@ function results(f: Finished, earlier = store.history(f.saved.kind).filter((r) =
     onShare(root.querySelector('#share'), () => message(saved));
     on('#again', () => start('practice')); on('#home', home);
     let here = true;
-    void counted.then(() => { if (here && shown === 0) open(0); });
+    void counted.then(() => { if (!here) return; el(root, '.verdict p').innerHTML = comparison(saved, earlier); if (shown === 0) open(0); });
     scrollTo(0, 0); focusMain(root);
     // Friends who have already played today, as campfires where their score got them. The six nearest to yours.
     const fires = friendsOn(saved.day).sort((a, b) => Math.abs(a.score - saved.score) - Math.abs(b.score - saved.score)).slice(0, 6).map((m, i) => ({ name: m.name, at: m.score, kind: 'fire', side: i % 2 ? 1 : -1 }));

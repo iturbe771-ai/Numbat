@@ -8,4 +8,3 @@ export const calmMotion = (): boolean => matchMedia('(prefers-reduced-motion: re
 export const markClass = (count: number): string => (count > 1 ? 'two' : count === 1 ? 'one' : '');
 export const stripHtml = (perSecond: readonly number[], label: string): string =>
   `<div class="strip" role="img" aria-label="${label}">${perSecond.map((n) => `<i class="${markClass(n)}"></i>`).join('')}</div>`;
-export const opSign = (op: string): string => (op === '-' ? '−' : op);

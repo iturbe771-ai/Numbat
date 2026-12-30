@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dayStreak, longestDayStreak, msToNextRound, roundNumber, utcDay } from '../src/engine/day.ts';
+import { dayStreak, longestDayStreak, msToNextRound, roundNumber, utcDay, weekdayOf } from '../src/engine/day.ts';
 import { createGame, pressClear, pressDelete, pressDigit, replay, ROUND_MS, type Entry, type Game } from '../src/engine/game.ts';
-import { createRound, GROUP_SIZE, HARD_ABOVE, isHard, OPERATIONS, orderForPlayer, QUESTIONS_VERSION, ROUND_QUESTIONS, RULES_VERSION, type Question } from '../src/engine/questions.ts';
+import { createRound, GROUP_SIZE, HARD_ABOVE, isHard, levelAt, OPERATIONS, orderForPlayer, QUESTIONS_VERSION, questionText, ROUND_QUESTIONS, RULES_VERSION, type Question } from '../src/engine/questions.ts';
 import { median, secondsByOperation, slowest, summarise, usualBy, verify } from '../src/engine/result.ts';
 import { between, createRandom } from '../src/engine/random.ts';
 import { improvement, movingAverage, standing, usualRange } from '../src/engine/stats.ts';
@@ -13,27 +13,36 @@ import { distributionChart, historyChart, type Point } from '../src/app/chart.ts
 const seeds = Array.from({ length: 300 }, (_, i) => `daily:test-${i}`);
 const type = (g: Game, value: number | string, at: number) => [...String(value)].reduce((s, d) => pressDigit(s, Number(d), at), g);
 const solve = (qs: readonly Question[], times: number[]): Entry[] => times.map((at, i) => ({ at, value: qs[i]!.answer }));
-const text = (q: Question) => `${q.left}${q.op}${q.right}`;
+const text = (q: Question) => questionText(q);
 
 test('every question is right, whole and in range', () => {
-  for (const seed of seeds) for (const { op, left, right, answer } of createRound(seed)) {
+  for (const seed of seeds) for (const q of createRound(seed)) {
+    const { op, left, right, answer } = q;
     const real = op === '+' ? left + right : op === '-' ? left - right : op === '×' ? left * right : left / right;
     assert.equal(answer, real);
-    assert.ok(Number.isInteger(answer) && answer >= 2, `${left}${op}${right}`);
+    assert.ok(Number.isInteger(answer) && answer >= 2, questionText(q));
     const [a, b] = op === '+' ? [left, right] : op === '-' ? [right, answer] : op === '×' ? [left, right] : [right, answer];
-    assert.ok(a >= 2 && a <= (op === '+' || op === '-' ? 100 : 12) && b >= 2 && b <= 100, `${left}${op}${right}`);
+    assert.ok(a >= 2 && a <= (op === '+' || op === '-' ? 100 : 12) && b >= 2 && b <= 100, questionText(q));
   }
 });
 
-test('each group of 8 has every operation twice, once easier and once harder', () => {
+test('the round levels up: nothing hard at first, then a quarter, half, and mostly', () => {
   for (const seed of seeds) {
-    const round = createRound(seed);
-    assert.equal(round.length, ROUND_QUESTIONS);
-    for (let i = 0; i < round.length; i += GROUP_SIZE) for (const op of OPERATIONS) {
-      const pair = round.slice(i, i + GROUP_SIZE).filter((q) => q.op === op);
-      assert.deepEqual(pair.map(isHard).sort(), [false, true]);
+    const round = createRound(seed); assert.equal(round.length, ROUND_QUESTIONS);
+    for (let i = 0; i < round.length; i += GROUP_SIZE) {
+      const group = round.slice(i, i + GROUP_SIZE), level = levelAt(i), hard = group.filter(isHard).length;
+      if (level === 1) for (const { op, left, right, answer } of group) assert.ok(op === '+' || op === '-' ? Math.max(right, answer) <= 40 && left <= 40 : (op === '×' ? Math.max(left, right) : Math.max(right, answer)) <= 10);
+      else assert.equal(hard, { 2: 2, 3: 4, 4: 6 }[level]);
+      for (const op of OPERATIONS) assert.ok(group.some((q) => q.op === op), `${op} missing from ${i}`);
     }
   }
+});
+
+test('the week gets harder from Monday to Sunday, and every day starts gently', () => {
+  assert.deepEqual(['2027-01-04', '2026-12-31', '2027-01-03'].map(weekdayOf), [0, 3, 6]);
+  const hard = Array.from({ length: 7 }, (_, day) => seeds.slice(0, 60).reduce((n, seed) => n + createRound(seed, day).slice(0, 48).filter(isHard).length, 0));
+  hard.slice(1).forEach((n, i) => assert.ok(n > hard[i]! || (i === 5 && n >= hard[i]!), `${hard}`));
+  for (let day = 0; day < 7; day++) for (let i = 0; i < 8; i++) assert.equal(levelAt(i, day), 1);
 });
 
 test('the harder cutoff sits near the middle of each operation', () => {
@@ -59,7 +68,7 @@ test('a round can be recreated exactly, and different days differ', () => {
   assert.deepEqual(createRound('daily:2026-12-30'), createRound('daily:2026-12-30'));
   assert.notDeepEqual(createRound('daily:2026-12-30'), createRound('daily:2026-12-31'));
   // Fixed copy: this fails if a change would silently alter past rounds. If intended, raise QUESTIONS_VERSION.
-  assert.equal(createRound('daily:2026-12-30').slice(0, 8).map(text).join(' '), '171÷3 6×53 60+34 158-82 11×62 38+42 205÷5 92-19');
+  assert.equal(createRound('daily:2026-12-30').slice(0, 8).map(text).join(' '), '22 − 10 18 + 9 24 ÷ 4 10 − 2 7 × 7 8 + 9 6 ÷ 3 5 × 2');
 });
 
 test('players get the same questions in each group, in a different order', () => {
@@ -171,7 +180,7 @@ test('untrusted text is refused safely, never thrown on', () => {
   for (const raw of [undefined, null, 7, {}, '', '{', 'null', '[]', '"x"', '{"entries":[]}']) assert.deepEqual(checkSubmission(raw, Q), { valid: false, reason: 'format' });
   for (const entries of [null, {}, 'x', [null], [7], [[1, 2]], [{}], [{ at: '1000', value: 315 }], [{ at: 1_000, value: '315' }], [{ at: 1_000 }]]) assert.deepEqual(send({ entries }), { valid: false, reason: 'format' });
   assert.deepEqual(send({ autoClear: 'yes' }), { valid: false, reason: 'format' });
-  for (const v of [{ rules: 1 }, { rules: '2' }, { rules: null }, { questions: 2 }, { questions: undefined }]) assert.deepEqual(send(v), { valid: false, reason: 'version' });
+  for (const v of [{ rules: 1 }, { rules: '2' }, { rules: null }, { questions: 1 }, { questions: undefined }]) assert.deepEqual(send(v), { valid: false, reason: 'version' });
   assert.deepEqual(send({ entries: Array(MAX_ENTRIES + 1).fill({ at: 1, value: 1 }) }), { valid: false, reason: 'size' });
   assert.deepEqual(checkSubmission(' '.repeat(MAX_CHARACTERS + 1), Q), { valid: false, reason: 'size' });
 });

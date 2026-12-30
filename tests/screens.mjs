@@ -28,10 +28,7 @@ async function open(options, { fake = true, seed } = {}) {
   await page.goto(url);
   return page;
 }
-const answer = async (page) => {
-  const [a, op, b] = (await page.textContent('#sum')).split(' ');
-  return String({ '+': +a + +b, '−': a - b, '×': a * b, '÷': a / b }[op]);
-};
+const answer = async (page) => String(Function(`return ${(await page.textContent('#sum')).replaceAll('−', '-').replaceAll('×', '*').replaceAll('÷', '/')}`)());
 const tap = async (page, text) => { for (const c of text) await page.tap(`[data-key="${c}"]`); };
 const EXPLAINED = "localStorage['numbat.raceExplained']='true';";
 const played = (n, kind = 'daily', extra = {}) => Array.from({ length: n }, (_, i) => ({ kind, day: new Date(Date.UTC(2026, 11, 30 - n + i)).toISOString().slice(0, 10), finishedAt: 1, score: 40 + (i % 9), misses: 1, longestRun: 9, sections: [7, 7, 7, 7, 7, 7], autoClear: true, input: 'touch', rules: 1, ...extra }));
@@ -220,9 +217,9 @@ await test('versions: a round from other questions is void, and its scores are n
   assert.match(await page.textContent('#go'), /today/, 'our change does not cost the player the day');
   assert.doesNotMatch(await page.textContent('.recent'), /99/);
   await page.tap('#go'); await page.clock.runFor(2_200);
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage['numbat.active']).questions), 1);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage['numbat.active']).questions), 2);
   await page.clock.runFor(125_000);
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage['numbat.daily']).at(-1).questions), 1);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage['numbat.daily']).at(-1).questions), 2);
 });
 await test('two tabs: the second picks up the running round instead of starting another', async () => {
   const page = await open(phone);

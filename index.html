@@ -290,6 +290,8 @@ html:has(.moon){background:#111B23}
   var FIRST_DAY = Date.UTC(2026, 11, 30) / DAY_MS;
   var utcDay = (now) => new Date(now).toISOString().slice(0, 10);
   var roundNumber = (now) => Math.max(1, Math.floor(now / DAY_MS) - FIRST_DAY + 1);
+  var weekdayOf = (day) => ((/* @__PURE__ */ new Date(`${day}T00:00:00Z`)).getUTCDay() + 6) % 7;
+  var WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var dayNumber = (day) => Date.parse(day) / DAY_MS;
   var dailySeed = (day) => `${EDITION.seed}:${day}`;
   function dayStreak(days, today) {
@@ -396,10 +398,10 @@ html:has(.moon){background:#111B23}
   }
 
   // src/engine/questions.ts
-  var QUESTIONS_VERSION = 1;
+  var QUESTIONS_VERSION = 2;
   var RULES_VERSION = 2;
   var COMPARABLE_RULES = [1, 2];
-  var COMPARABLE_QUESTIONS = [1];
+  var COMPARABLE_QUESTIONS = [1, 2];
   var OPERATIONS = ["+", "-", "×", "÷"];
   var GROUP_SIZE = 8;
   var ROUND_QUESTIONS = 240;
@@ -423,18 +425,44 @@ html:has(.moon){background:#111B23}
   var HARD_ABOVE = { "+": 63, "-": 47, "×": 172, "÷": 157 };
   var isHard = (q) => difficulty(q) > HARD_ABOVE[q.op];
   var identity = (q) => q.op === "+" ? `+${Math.min(q.left, q.right)},${Math.max(q.left, q.right)}` : `${q.op}${q.left},${q.right}`;
-  function createRound(seed, count2 = ROUND_QUESTIONS) {
+  var WEEK = [[3, 6, 9], [3, 5, 8], [2, 4, 7], [2, 3, 6], [1, 3, 5], [1, 2, 4], [1, 2, 3]];
+  var MIDWEEK = 2;
+  var levelAt = (index, weekday = MIDWEEK) => {
+    const group = Math.floor(index / GROUP_SIZE), [two, three, four] = WEEK[weekday];
+    return group < two ? 1 : group < three ? 2 : group < four ? 3 : 4;
+  };
+  function plan(group, weekday) {
+    const level = levelAt(group * GROUP_SIZE, weekday), odd = group % 2 === 1;
+    const each = (kind) => OPERATIONS.map((op) => ({ op, kind }));
+    if (level === 1) return [...each("warm"), ...each("warm")];
+    const gentle = [{ op: "+", kind: "easy" }, { op: "-", kind: "easy" }, { op: "×", kind: "table" }, { op: "÷", kind: "table" }];
+    if (level === 2) return [...gentle, ...gentle.map((w) => odd === (w.op === "+" || w.op === "-") ? { op: w.op, kind: "hard" } : w)];
+    if (level === 3) return [...each("hard"), ...each("easy")];
+    return [...each("hard"), { op: odd ? "-" : "+", kind: "hard" }, { op: odd ? "÷" : "×", kind: "hard" }, { op: odd ? "+" : "-", kind: "easy" }, { op: odd ? "×" : "÷", kind: "easy" }];
+  }
+  function draw({ op, kind }, random) {
+    const two = (low, high, low2 = low, high2 = high) => [between(random, low, high), between(random, low2, high2)];
+    const small = kind === "warm" ? 10 : 12;
+    if (kind === "easy" || kind === "hard") {
+      let q = make(op, random);
+      while (isHard(q) !== (kind === "hard")) q = make(op, random);
+      return q;
+    }
+    const [a, b] = op === "+" || op === "-" ? two(2, 20) : two(2, small);
+    return op === "+" ? { op, left: a, right: b, answer: a + b } : op === "-" ? { op, left: a + b, right: a, answer: b } : op === "×" ? { op, left: a, right: b, answer: a * b } : { op, left: a * b, right: a, answer: b };
+  }
+  var questionText = ({ op, left, right }) => `${left} ${op === "-" ? "−" : op} ${right}`;
+  function createRound(seed, weekday = MIDWEEK, count2 = ROUND_QUESTIONS) {
     const random = createRandom(`v${QUESTIONS_VERSION}:${seed}`);
     const used = /* @__PURE__ */ new Set();
     const round = [];
-    while (round.length < count2) {
-      const group = [];
-      for (const op of OPERATIONS) for (const hard of [false, true]) {
-        let q = make(op, random);
-        while (isHard(q) !== hard || used.has(identity(q))) q = make(op, random);
+    for (let g = 0; round.length < count2; g++) {
+      const group = plan(g, weekday).map((wanted) => {
+        let q = draw(wanted, random);
+        while (used.has(identity(q))) q = draw(wanted, random);
         used.add(identity(q));
-        group.push(q);
-      }
+        return q;
+      });
       round.push(...shuffled(group, random));
     }
     return round.slice(0, count2);
@@ -505,9 +533,10 @@ html:has(.moon){background:#111B23}
     return [s[cut], s[s.length - 1 - cut]];
   }
   var paceOf = (gap) => gap >= 2 ? "ahead" : gap <= -2 ? "behind" : "level";
+  var STEADY = [0.21, 0.19, 0.17, 0.155, 0.145, 0.13];
   function paceGaps(now, before2) {
-    const recent = before2.slice(-30);
-    return now.map((n, i) => n - Math.round(mean(recent.length ? recent.map((r) => r[i] ?? 0) : now)));
+    const recent = before2.slice(-30), total = now.reduce((a, b) => a + b, 0);
+    return now.map((n, i) => n - Math.round(recent.length ? mean(recent.map((r) => r[i] ?? 0)) : total * (STEADY[i] ?? 0)));
   }
   function standing(counts, score) {
     let players = 0, below = 0, above = 0;
@@ -625,7 +654,6 @@ html:has(.moon){background:#111B23}
   var calmMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   var markClass = (count2) => count2 > 1 ? "two" : count2 === 1 ? "one" : "";
   var stripHtml = (perSecond, label) => `<div class="strip" role="img" aria-label="${label}">${perSecond.map((n) => `<i class="${markClass(n)}"></i>`).join("")}</div>`;
-  var opSign = (op) => op === "-" ? "−" : op;
 
   // src/app/storage.ts
   var memory = /* @__PURE__ */ new Map();
@@ -725,6 +753,12 @@ html:has(.moon){background:#111B23}
   function everyoneHtml(round, average, title = "") {
     const counts = totals(round.day), s = standing(counts, round.score);
     return `<h2>${title || betterThan(round) || "Everyone today"}</h2>${s ? distributionChart(counts, round.score, average, s.median) + playersToday(s.players) : '<p class="soon">No scores yet</p>'}`;
+  }
+  function againstToday(round) {
+    const s = standing(totals(round.day), round.score);
+    if (!s || s.players < 2) return "";
+    const gap = Math.round(round.score - s.median);
+    return gap === 0 ? "Level with today’s median" : `${Math.abs(gap)} ${gap > 0 ? "above" : "below"} today’s median`;
   }
 
   // src/app/country.ts
@@ -830,16 +864,16 @@ html:has(.moon){background:#111B23}
     if (store.clubs()?.day !== day) return [];
     return [...new Map(clubsNow().flatMap((c) => c.members).filter((m) => !m.you && m.today !== null).map((m) => [m.nick, { name: m.nick, score: m.today }])).values()];
   }
-  var PERIODS = [{ name: "Today", value: (m) => m.today, games: () => 0, need: 0, of: 0 }, { name: "7 days", value: (m) => m.w, games: (m) => m.wn, need: 4, of: 7 }, { name: "30 days", value: (m) => m.m, games: (m) => m.mn, need: 15, of: 30 }];
+  var PERIODS = [{ name: "Today", value: (m) => m.today, games: () => 0, need: 0, of: 0 }, { name: "This week", value: (m) => m.points ?? null, games: (m) => m.played ?? 0, need: 1, of: 7 }, { name: "30 days", value: (m) => m.m, games: (m) => m.mn, need: 15, of: 30 }];
   function table(club, period) {
     const p = PERIODS[period], today = store.clubs()?.day === utcDay(Date.now());
     const rows = club.members.map((m) => ({ m, v: period === 0 ? today ? m.today : null : p.games(m) >= p.need ? p.value(m) : null })).sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
-    return `<ol class="league">${rows.map(({ m, v }) => `<li class="${m.you ? "you" : ""}"><span>${v === null ? "" : 1 + rows.filter((r) => r.v !== null && r.v > v).length}</span><span>${safe(m.nick)}</span><span>${v === null ? "–" : period ? v.toFixed(1) : v}</span><small>${period ? `${p.games(m)} of ${p.of}` : v === null ? "to play" : ""}</small></li>`).join("")}</ol>${period ? `<p class="note">Ranked from ${p.need} rounds</p>` : ""}`;
+    return `<ol class="league">${rows.map(({ m, v }) => `<li class="${m.you ? "you" : ""}"><span>${v === null ? "" : 1 + rows.filter((r) => r.v !== null && r.v > v).length}</span><span>${safe(m.nick)}</span><span>${v === null ? "–" : period === 2 ? v.toFixed(1) : v}</span><small>${period ? `${p.games(m)} of ${p.of}` : v === null ? "to play" : ""}</small></li>`).join("")}</ol>${period ? `<p class="note">${period === 1 ? "Total points. Starts again Monday" : `Average. Ranked from ${p.need} rounds`}</p>` : ""}`;
   }
   var field = (id, label, max, value = "", hint = "nickname") => `<label class="field">${label}<input id="${id}" maxlength="${max}" autocomplete="${hint}" value="${safe(value)}" required></label>`;
   function friendsPanel(box, ready = Promise.resolve()) {
     let period = 0, adding = false, seen = "";
-    const draw = () => {
+    const draw2 = () => {
       const clubs = clubsNow();
       seen = JSON.stringify(clubs);
       if (!clubs.length || adding) {
@@ -858,7 +892,7 @@ html:has(.moon){background:#111B23}
           store.setNick(nick);
           adding = false;
           await refreshClubs();
-          draw();
+          draw2();
         });
         return;
       }
@@ -867,7 +901,7 @@ html:has(.moon){background:#111B23}
         const b = e.target.closest("[data-tab]");
         if (b) {
           period = +b.dataset.tab;
-          draw();
+          draw2();
         }
       });
       box.querySelectorAll("[data-invite]").forEach((b) => b.addEventListener("click", () => {
@@ -882,16 +916,16 @@ ${pageLink()}#join-${c.code}`);
         }
         await ask("club_leave", { p_code: clubs[+b.dataset.leave].code, p_player: store.player() });
         await refreshClubs();
-        draw();
+        draw2();
       }));
       el(box, "#more").addEventListener("click", () => {
         adding = true;
-        draw();
+        draw2();
       });
     };
-    draw();
+    draw2();
     void ready.then(refreshClubs).then(() => {
-      if (box.isConnected && JSON.stringify(clubsNow()) !== seen && !adding && !box.contains(document.activeElement)) draw();
+      if (box.isConnected && JSON.stringify(clubsNow()) !== seen && !adding && !box.contains(document.activeElement)) draw2();
     });
   }
   var invited = () => /^#join-([0-9a-f]{12})$/.exec(location.hash)?.[1] ?? "";
@@ -932,15 +966,18 @@ ${pageLink()}#join-${c.code}`);
 
   // src/app/results.ts
   var NAMES = { "+": "Addition", "-": "Subtraction", "×": "Multiplication", "÷": "Division" };
-  function comparison(score, before2) {
+  function comparison(saved, before2) {
+    const { score } = saved;
     if (!score) return '<b class="below">None right</b><small>Counts as 0</small>';
-    if (!before2.length) return "<b>First score</b><small>Now beat it</small>";
     const scores = before2.map((r) => r.score), best = Math.max(...scores);
-    const gap = Math.round(score - mean(scores.slice(-30)));
-    const average = before2.length < 30 ? "average so far" : "30-game average";
-    const first = gap === 0 ? `Level with ${average}` : `${Math.abs(gap)} ${gap > 0 ? "above" : "below"} ${average}`;
-    const second = score > best ? `<em>New best, +${score - best}</em>` : score === best ? "Equals best" : `Best ${best}`;
-    return `<b class="${gap < 0 ? "below" : ""}">${first}</b><small>${second}</small>`;
+    const second = !before2.length ? "First score" : score > best ? `<em>New best, +${score - best}</em>` : score === best ? "Equals best" : `Best ${best}`;
+    if (saved.kind === "daily") {
+      const today = againstToday(saved);
+      return `<b class="${today.includes("below") ? "below" : ""}">${today || "First in today"}</b><small>${second}</small>`;
+    }
+    if (!before2.length) return "<b>First score</b><small>Now beat it</small>";
+    const gap = Math.round(score - mean(scores.slice(-30))), average = before2.length < 30 ? "average so far" : "30-game average";
+    return `<b class="${gap < 0 ? "below" : ""}">${gap === 0 ? `Level with ${average}` : `${Math.abs(gap)} ${gap > 0 ? "above" : "below"} ${average}`}</b><small>${second}</small>`;
   }
   var AXIS2 = `<div class="axis" role="img" aria-label="0 to 2 minutes, 20 seconds a block">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<i${i % 3 ? "" : ' class="minute"'} style="left:${i / 6 * 100}%"></i>`).join("")}<span>0</span><span>1 min</span><span>2 min</span></div>`;
   function sections(now, before2) {
@@ -1008,7 +1045,7 @@ ${pageLink()}#join-${c.code}`);
     root2.innerHTML = `
   <main class="result">
     <header>${brand}<span>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : "Practice"}</span></header>
-    <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved.score, before2)}</p><b id="live" aria-hidden="true"></b></div></div>
+    <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved, before2)}</p><b id="live" aria-hidden="true"></b></div></div>
     ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
     <div class="later">
       ${history2.length > 1 ? `<section><h2>${daily ? "Daily" : "Practice"} rounds</h2>${historyChart(history2, { show: 30, height: 150, byDate: daily })}</section>` : ""}
@@ -1017,7 +1054,7 @@ ${pageLink()}#join-${c.code}`);
       ${sections(result.sections, before2)}
       ${facts([["Longest run", result.longestRun], ["Best run ever", bestRun], ["Wrong", saved.misses]])}
       ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) => `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? "slow" : ""}" style="width:${o.seconds / longest * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join("")}</ul></section>` : ""}
-      ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}
+      ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) => `<li><span>${questionText(q)} = <b>${q.answer}</b></span><span>${(took / 1e3).toFixed(1)} s</span></li>`).join("")}</ul></section>` : ""}
     </div>
   </main>`;
     onShare(root2.querySelector("#share"), () => shareText(saved, before2, pageLink(), [betterThan(saved)].filter(Boolean)));
@@ -1076,12 +1113,12 @@ ${pageLink()}#join-${c.code}`);
     root2.innerHTML = `
   <main class="home">
     <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ""}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
-    <p class="round">Round ${roundNumber(now)}</p>
+    <p class="round">${WEEKDAYS[weekdayOf(utcDay(now))]}. Round ${roundNumber(now)}</p>
     <h1>${today ? today.score : "120"}</h1>
     <p class="lead">${today ? "today" : "seconds. Max sums"}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ""}
     ${stripHtml(new Array(120).fill(0), "One mark for each of the 120 seconds")}
     ${today ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button></div>' : '<button class="main" id="go">Play today</button><button class="second" id="practice">Practice</button>'}
-    <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? "Free. No sign-up" : "1 go a day"}</p>
+    <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? "Free. No sign-up" : "1 go a day. Harder each day to Sunday"}</p>
     ${today ? dayTabs(today, daily) : isNew ? "" : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ""}${facts([[scores.length < 30 ? "Average so far" : "30-game average", mean(scores.slice(-30)).toFixed(1)], ["Best", Math.max(...scores)], ["Played", scores.length]])}<button class="link" id="progress">Progress</button></section>`}
     <p class="note foot">History on this device. ${clubsNow().length ? "Friends see your name and scores" : "Score sent anonymously"}</p>
     <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">
@@ -1148,7 +1185,7 @@ ${pageLink()}#join-${c.code}`);
 
   // src/app/play.ts
   function questionsFor(round) {
-    return orderForPlayer(createRound(round.seed), `${round.seed}:${store.player()}`);
+    return orderForPlayer(round.kind === "daily" ? createRound(round.seed, weekdayOf(round.day)) : createRound(round.seed), `${round.seed}:${store.player()}`);
   }
   function finish(round) {
     const result = summarise(questionsFor(round), round.entries);
@@ -1206,7 +1243,7 @@ ${pageLink()}#join-${c.code}`);
     let frame = 0, timer = 0, shownLeft = -1, reached = 0, ended = false;
     function show2() {
       const q = game.questions[game.index];
-      const text = q ? `${q.left} ${opSign(q.op)} ${q.right}` : "";
+      const text = q ? questionText(q) : "";
       if (sum.textContent !== text) sum.textContent = text;
       typed.textContent = game.input;
       const full = !!q && game.input.length >= String(q.answer).length;
@@ -2170,7 +2207,7 @@ ${pageLink()}#join-${c.code}`);
         () => `${sections(result.sections, earlier)}${facts([["Longest run", result.longestRun], ["Wrong", saved.misses], ["Days running", dayStreak(all.map((r) => r.day), saved.day)]])}`
       ];
       root.innerHTML = `<main class="result"><header>${brand}<span>Round ${roundNumber(Date.parse(saved.day))}</span></header>
-      <div class="score"><h1>${saved.score}</h1><div class="verdict"><p>${comparison(saved.score, earlier)}</p></div></div>${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
+      <div class="score"><h1>${saved.score}</h1><div class="verdict"><p>${comparison(saved, earlier)}</p></div></div>${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
       <div class="scene big"><p class="name"></p></div>
       <div class="actions"><button class="main" id="share">Share</button></div>${tabs("panel", ["Everyone", "Country", "Friends", "You", "Pace"], 0)}<section class="panel"></section>
       <div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div></main>`;
@@ -2196,7 +2233,9 @@ ${pageLink()}#join-${c.code}`);
       on("#home", home);
       let here = true;
       void counted.then(() => {
-        if (here && shown === 0) open(0);
+        if (!here) return;
+        el(root, ".verdict p").innerHTML = comparison(saved, earlier);
+        if (shown === 0) open(0);
       });
       scrollTo(0, 0);
       focusMain(root);

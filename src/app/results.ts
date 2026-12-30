@@ -1,10 +1,11 @@
 import { roundNumber } from '../engine/day.ts';
 import { mean, secondsByOperation, slowest } from '../engine/result.ts';
+import { questionText } from '../engine/questions.ts';
 import { shareText } from '../engine/share.ts';
 import { paceGaps, paceOf } from '../engine/stats.ts';
 import { historyChart } from './chart.ts';
-import { calmMotion, el, markClass, opSign, stripHtml } from './dom.ts';
-import { betterThan, count, everyoneHtml } from './everyone.ts';
+import { calmMotion, el, markClass, stripHtml } from './dom.ts';
+import { againstToday, betterThan, count, everyoneHtml } from './everyone.ts';
 import { brand } from './brand.ts';
 import { onShare, pageLink } from './share.ts';
 import type { Finished } from './play.ts';
@@ -13,16 +14,19 @@ import { facts, focusMain, signed } from './ui.ts';
 
 const NAMES = { '+': 'Addition', '-': 'Subtraction', '×': 'Multiplication', '÷': 'Division' };
 
-/** Always both comparisons: against the average, and against the best. */
-export function comparison(score: number, before: readonly SavedRound[]): string {
+/** Daily rounds are judged against that day's players, because days differ. Practice is judged against your average. */
+export function comparison(saved: SavedRound, before: readonly SavedRound[]): string {
+  const { score } = saved;
   if (!score) return '<b class="below">None right</b><small>Counts as 0</small>';
-  if (!before.length) return '<b>First score</b><small>Now beat it</small>';
   const scores = before.map((r) => r.score), best = Math.max(...scores);
-  const gap = Math.round(score - mean(scores.slice(-30)));
-  const average = before.length < 30 ? 'average so far' : '30-game average';
-  const first = gap === 0 ? `Level with ${average}` : `${Math.abs(gap)} ${gap > 0 ? 'above' : 'below'} ${average}`;
-  const second = score > best ? `<em>New best, +${score - best}</em>` : score === best ? 'Equals best' : `Best ${best}`;
-  return `<b class="${gap < 0 ? 'below' : ''}">${first}</b><small>${second}</small>`;
+  const second = !before.length ? 'First score' : score > best ? `<em>New best, +${score - best}</em>` : score === best ? 'Equals best' : `Best ${best}`;
+  if (saved.kind === 'daily') {
+    const today = againstToday(saved);
+    return `<b class="${today.includes('below') ? 'below' : ''}">${today || 'First in today'}</b><small>${second}</small>`;
+  }
+  if (!before.length) return '<b>First score</b><small>Now beat it</small>';
+  const gap = Math.round(score - mean(scores.slice(-30))), average = before.length < 30 ? 'average so far' : '30-game average';
+  return `<b class="${gap < 0 ? 'below' : ''}">${gap === 0 ? `Level with ${average}` : `${Math.abs(gap)} ${gap > 0 ? 'above' : 'below'} ${average}`}</b><small>${second}</small>`;
 }
 
 /** One line for all six blocks: a tick every 20 seconds, taller at each minute. */
@@ -91,7 +95,7 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
   root.innerHTML = `
   <main class="result">
     <header>${brand}<span>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : 'Practice'}</span></header>
-    <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved.score, before)}</p><b id="live" aria-hidden="true"></b></div></div>
+    <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved, before)}</p><b id="live" aria-hidden="true"></b></div></div>
     ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
     <div class="later">
       ${history.length > 1 ? `<section><h2>${daily ? 'Daily' : 'Practice'} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ''}
@@ -104,7 +108,7 @@ export function resultScreen(root: HTMLElement, { saved, result }: Finished, bef
       ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) =>
         `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? 'slow' : ''}" style="width:${(o.seconds / longest) * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join('')}</ul></section>` : ''}
       ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) =>
-        `<li><span>${q.left} ${opSign(q.op)} ${q.right} = <b>${q.answer}</b></span><span>${(took / 1000).toFixed(1)} s</span></li>`).join('')}</ul></section>` : ''}
+        `<li><span>${questionText(q)} = <b>${q.answer}</b></span><span>${(took / 1000).toFixed(1)} s</span></li>`).join('')}</ul></section>` : ''}
     </div>
   </main>`;
   onShare(root.querySelector('#share'), () => shareText(saved, before, pageLink(), [betterThan(saved)].filter(Boolean)));

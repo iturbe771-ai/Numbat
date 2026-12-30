@@ -8,7 +8,7 @@ import { tabs } from './ui.ts';
 
 const GAME = 'numbat', TITLE = 'Numbat';
 
-export interface Member { nick: string; you: boolean; today: number | null; w: number | null; wn: number; m: number | null; mn: number }
+export interface Member { nick: string; you: boolean; today: number | null; w: number | null; wn: number; m: number | null; mn: number; points?: number | null; played?: number }
 export interface Club { code: string; name: string; members: Member[] }
 const isClubs = (v: unknown): v is Club[] => Array.isArray(v) && v.every((c) => c && typeof c.code === 'string' && typeof c.name === 'string' && Array.isArray(c.members)
   && c.members.every((m: Partial<Member>) => m && typeof m.nick === 'string' && [m.today, m.w, m.m].every((n) => n === null || typeof n === 'number')));
@@ -28,12 +28,12 @@ export function friendsOn(day: string): { name: string; score: number }[] {
   return [...new Map(clubsNow().flatMap((c) => c.members).filter((m) => !m.you && m.today !== null).map((m) => [m.nick, { name: m.nick, score: m.today! }])).values()];
 }
 
-/** Longer tables need enough games, so one lucky day cannot top the month. */
-const PERIODS = [{ name: 'Today', value: (m: Member) => m.today, games: () => 0, need: 0, of: 0 }, { name: '7 days', value: (m: Member) => m.w, games: (m: Member) => m.wn, need: 4, of: 7 }, { name: '30 days', value: (m: Member) => m.m, games: (m: Member) => m.mn, need: 15, of: 30 }] as const;
+/** The week is a total, so skipping a hard day costs points. The month needs enough games, so one lucky day cannot top it. */
+const PERIODS = [{ name: 'Today', value: (m: Member) => m.today, games: () => 0, need: 0, of: 0 }, { name: 'This week', value: (m: Member) => m.points ?? null, games: (m: Member) => m.played ?? 0, need: 1, of: 7 }, { name: '30 days', value: (m: Member) => m.m, games: (m: Member) => m.mn, need: 15, of: 30 }] as const;
 function table(club: Club, period: number): string {
   const p = PERIODS[period]!, today = store.clubs()?.day === utcDay(Date.now());
   const rows = club.members.map((m) => ({ m, v: period === 0 ? (today ? m.today : null) : p.games(m) >= p.need ? p.value(m) : null })).sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
-  return `<ol class="league">${rows.map(({ m, v }) => `<li class="${m.you ? 'you' : ''}"><span>${v === null ? '' : 1 + rows.filter((r) => r.v !== null && r.v > v).length}</span><span>${safe(m.nick)}</span><span>${v === null ? '–' : period ? v.toFixed(1) : v}</span><small>${period ? `${p.games(m)} of ${p.of}` : v === null ? 'to play' : ''}</small></li>`).join('')}</ol>${period ? `<p class="note">Ranked from ${p.need} rounds</p>` : ''}`;
+  return `<ol class="league">${rows.map(({ m, v }) => `<li class="${m.you ? 'you' : ''}"><span>${v === null ? '' : 1 + rows.filter((r) => r.v !== null && r.v > v).length}</span><span>${safe(m.nick)}</span><span>${v === null ? '–' : period === 2 ? v.toFixed(1) : v}</span><small>${period ? `${p.games(m)} of ${p.of}` : v === null ? 'to play' : ''}</small></li>`).join('')}</ol>${period ? `<p class="note">${period === 1 ? 'Total points. Starts again Monday' : `Average. Ranked from ${p.need} rounds`}</p>` : ''}`;
 }
 
 const field = (id: string, label: string, max: number, value = '', hint = 'nickname'): string => `<label class="field">${label}<input id="${id}" maxlength="${max}" autocomplete="${hint}" value="${safe(value)}" required></label>`;

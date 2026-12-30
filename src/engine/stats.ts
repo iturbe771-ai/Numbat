@@ -24,11 +24,13 @@ export function usualRange(scores: readonly number[]): readonly [number, number]
 export type Pace = 'ahead' | 'level' | 'behind';
 export const paceOf = (gap: number): Pace => (gap >= 2 ? 'ahead' : gap <= -2 ? 'behind' : 'level');
 
+const STEADY = [.21, .19, .17, .155, .145, .13];
 /** Each block against your average for that block over the last 30 games.
- *  In a first round the only average is that round's own pace, so every round can be compared. */
+ *  A first round is compared with a steady version of itself. Steady still slows down, because the sums get harder:
+ *  STEADY is a rough model of that, to be replaced by real rounds. */
 export function paceGaps(now: readonly number[], before: readonly (readonly number[])[]): number[] {
-  const recent = before.slice(-30);
-  return now.map((n, i) => n - Math.round(mean(recent.length ? recent.map((r) => r[i] ?? 0) : now)));
+  const recent = before.slice(-30), total = now.reduce((a, b) => a + b, 0);
+  return now.map((n, i) => n - Math.round(recent.length ? mean(recent.map((r) => r[i] ?? 0)) : total * (STEADY[i] ?? 0)));
 }
 
 export interface Standing {

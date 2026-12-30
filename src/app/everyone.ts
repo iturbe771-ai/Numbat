@@ -44,3 +44,11 @@ export function everyoneHtml(round: Scored, average: number | null, title = ''):
   return `<h2>${title || betterThan(round) || 'Everyone today'}</h2>${s
     ? distributionChart(counts, round.score, average, s.median) + playersToday(s.players) : '<p class="soon">No scores yet</p>'}`;
 }
+
+/** Your score against the middle player of the day. Empty until somebody else has played. */
+export function againstToday(round: Scored): string {
+  const s = standing(totals(round.day), round.score);
+  if (!s || s.players < 2) return '';
+  const gap = Math.round(round.score - s.median);
+  return gap === 0 ? 'Level with today\u2019s median' : `${Math.abs(gap)} ${gap > 0 ? 'above' : 'below'} today\u2019s median`;
+}

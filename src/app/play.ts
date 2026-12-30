@@ -1,15 +1,15 @@
-import { dailySeed, utcDay } from '../engine/day.ts';
+import { dailySeed, utcDay, weekdayOf } from '../engine/day.ts';
 import { createGame, isPaused, pressClear, pressDelete, pressDigit, replay, ROUND_MS, type Game } from '../engine/game.ts';
-import { createRound, orderForPlayer } from '../engine/questions.ts';
+import { createRound, orderForPlayer, questionText } from '../engine/questions.ts';
 import { summarise, usualBy, type Result } from '../engine/result.ts';
 import { createClock } from './clock.ts';
-import { calmMotion, el, markClass, opSign, stripHtml } from './dom.ts';
+import { calmMotion, el, markClass, stripHtml } from './dom.ts';
 import { questionsVersion, store, type ActiveRound, type InputType, type Kind, type SavedRound } from './storage.ts';
 
 export interface Finished { saved: SavedRound; result: Result }
 
-export function questionsFor(round: Pick<ActiveRound, 'seed'>) {
-  return orderForPlayer(createRound(round.seed), `${round.seed}:${store.player()}`);
+export function questionsFor(round: Pick<ActiveRound, 'seed' | 'kind' | 'day'>) {
+  return orderForPlayer(round.kind === 'daily' ? createRound(round.seed, weekdayOf(round.day)) : createRound(round.seed), `${round.seed}:${store.player()}`);
 }
 export function finish(round: ActiveRound): Finished {
   const result = summarise(questionsFor(round), round.entries);
@@ -65,7 +65,7 @@ export function playScreen(root: HTMLElement, round: ActiveRound, resuming: bool
 
   function show(): void {
     const q = game.questions[game.index];
-    const text = q ? `${q.left} ${opSign(q.op)} ${q.right}` : '';
+    const text = q ? questionText(q) : '';
     if (sum.textContent !== text) sum.textContent = text;
     typed.textContent = game.input;
     const full = !!q && game.input.length >= String(q.answer).length;

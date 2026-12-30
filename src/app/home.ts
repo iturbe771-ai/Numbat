@@ -1,4 +1,4 @@
-import { dayStreak, msToNextRound, roundNumber, utcDay } from '../engine/day.ts';
+import { dayStreak, msToNextRound, roundNumber, utcDay, WEEKDAYS, weekdayOf } from '../engine/day.ts';
 import { mean } from '../engine/result.ts';
 import { historyChart } from './chart.ts';
 import { betterThan, count } from './everyone.ts';
@@ -23,14 +23,14 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
   root.innerHTML = `
   <main class="home">
     <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ''}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
-    <p class="round">Round ${roundNumber(now)}</p>
+    <p class="round">${WEEKDAYS[weekdayOf(utcDay(now))]}. Round ${roundNumber(now)}</p>
     <h1>${today ? today.score : '120'}</h1>
     <p class="lead">${today ? 'today' : 'seconds. Max sums'}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ''}
     ${stripHtml(new Array(120).fill(0), 'One mark for each of the 120 seconds')}
     ${today
       ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button></div>'
       : '<button class="main" id="go">Play today</button><button class="second" id="practice">Practice</button>'}
-    <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? 'Free. No sign-up' : '1 go a day'}</p>
+    <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? 'Free. No sign-up' : '1 go a day. Harder each day to Sunday'}</p>
     ${today ? dayTabs(today, daily) : isNew ? '' : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ''}${facts([[scores.length < 30 ? 'Average so far' : '30-game average', mean(scores.slice(-30)).toFixed(1)], ['Best', Math.max(...scores)], ['Played', scores.length]])}<button class="link" id="progress">Progress</button></section>`}
     <p class="note foot">History on this device. ${clubsNow().length ? 'Friends see your name and scores' : 'Score sent anonymously'}</p>
     <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">

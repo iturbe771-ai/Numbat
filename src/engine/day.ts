@@ -5,6 +5,9 @@ const FIRST_DAY = Date.UTC(2026, 11, 30) / DAY_MS;
 
 export const utcDay = (now: number): string => new Date(now).toISOString().slice(0, 10);
 export const roundNumber = (now: number): number => Math.max(1, Math.floor(now / DAY_MS) - FIRST_DAY + 1);
+/** 0 is Monday, 6 is Sunday. */
+export const weekdayOf = (day: string): number => (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 export const dayNumber = (day: string): number => Date.parse(day) / DAY_MS;
 /** Everyone's questions for a day come from this. In stage 2 the server adds a secret. */
 export const dailySeed = (day: string): string => `${EDITION.seed}:${day}`;

@@ -1,6 +1,6 @@
 # Product
 
-Rules version 2, questions version 1.
+Rules version 2, questions version 2.
 
 | Rule | Now |
 |---|---|
@@ -9,7 +9,8 @@ Rules version 2, questions version 1.
 | Subtraction | Addition in reverse, answers 2 to 100 |
 | Multiplication | (2 to 12) × (2 to 100) |
 | Division | Multiplication in reverse, always whole |
-| Selection | Groups of 8: each operation twice, once easier and once harder. No repeats in a round. "Easier" and "harder" are assumptions until we have real solving times |
+| Levels | The round gets harder, in the same places for everyone, and sooner each day from Monday to Sunday (`WEEK` in questions.ts). Level 1: up to 20 + 20, and tables to 10. 2: two harder sums in 8, tables to 12. 3: half harder. 4: six harder in 8. The first 8 are always level 1. Practice uses Wednesday. "Harder" is an assumption until we have real solving times |
+| Not used | Brackets, for now. Negative answers, which would need a minus key |
 | Order | Same questions for everyone, shuffled differently per player inside each group. Players can therefore meet different questions in the last group they reach |
 | Right answer | Moves on at the last digit, no Enter key |
 | Wrong answer | A full-length wrong answer is one miss and costs no points. Setting: flashes red and clears (default), or stays red until deleted |
@@ -31,7 +32,8 @@ Daily and practice are always separate. Missed days are left out, never zero. A 
 | Improvement | Last 7 games minus first 7. Under 2 points reads "about level". No percentage if the first 7 averaged zero | 14 games |
 | Range so far | Middle 80% of the last 30 games. Describes the past, predicts nothing | 10 games |
 | History chart | Daily rounds sit on their dates, so missed days are gaps. Averages count games. Periods are games, not days |
-| Pace blocks | Answers per 20 seconds against your average for that block, over the last 30 games. A first round is compared with its own even pace | 1 game |
+| Pace blocks | Answers per 20 seconds against your average for that block, over the last 30 games. A first round is compared with a steady version of itself, allowing for the sums getting harder | 1 game |
+| Today's verdict | Your score against the median of everyone who played that day, because days differ in difficulty | 2 players |
 | Race | Your average pace over the last 30 games of the same kind. The end is your best | 1 earlier game |
 | Better than X% | Share of all players with a lower score, rounded down. Ties are not beaten. The only percentage used anywhere, including in shared results | 1 beaten player. The chart shows from the first player |
 | Rank | Equal scores share the best rank: 1, 2, 2, 4 | 1 player |
@@ -53,7 +55,7 @@ Home, settings, race explanation (once), play, results, progress. Daily results 
 After today's round, the home screen keeps the same tabs, so the numbers can be seen again any time that day.
 
 ## Friends
-A player gives a name (16 characters), names a group (24) and sends the invite link. No sign-up. One round counts in every group; up to 10 groups each, 50 people a group. Tables: today, 7 days (from 4 rounds), 30 days (from 15). Averages use calendar days and only days played. Equal scores share the best rank. Leaving deletes your name from the group, and an empty group is deleted. Only members can see a group.
+A player gives a name (16 characters), names a group (24) and sends the invite link. No sign-up. One round counts in every group; up to 10 groups each, 50 people a group. Tables: today, this week (total points since Monday, UTC, so a missed day costs points), 30 days (average, from 15). Averages use calendar days and only days played. Equal scores share the best rank. Leaving deletes your name from the group, and an empty group is deleted. Only members can see a group.
 
 ## Sharing
 Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, pace squares, the animal spotted and the link. No average or personal best line. "Better than X% of players" follows the animal whenever at least one player has been beaten that day, at any number of players (owner's decision). Practice cannot be shared.
