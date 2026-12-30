@@ -267,6 +267,7 @@ html:has(.moon){background:#111B23}
 .moon .name{text-shadow:0 1px 6px #0B1218,0 0 3px #0B1218}
 .moon .eyes i{background:#F3DFA6;box-shadow:0 0 var(--s) #E8C877}.moon .eyes.shy i,.moon .eyes.red i{background:#FF7A62;box-shadow:0 0 var(--s) #FF6A50}
 
+.moon .eyes.pass i{background:var(--glint);box-shadow:0 0 var(--s) var(--glint)}
 .name i{font-style:normal;font-weight:500;font-size:14px;color:var(--dim)}
 </style>
 </head>
@@ -1241,7 +1242,7 @@ html:has(.moon){background:#111B23}
       scene.style.setProperty("--x", `${x}px`);
       scene.style.setProperty("--y", `${y}px`);
       scene.style.setProperty("--r", `${r}px`);
-      for (const p of scene.querySelectorAll(".eyes:not(.own)")) {
+      for (const p of scene.querySelectorAll(".eyes:not(.own,.pass)")) {
         const px = +p.dataset.x * w, py = +p.dataset.y * h, away = Math.hypot(px - x, py - y) - r, near = away < 16;
         p.style.opacity = near ? "0" : String(Math.max(0, 1 - (away - 16) / 46));
         if (near && p.classList.contains("shy") && !p.dataset.moved) {
@@ -1698,7 +1699,34 @@ html:has(.moon){background:#111B23}
       const s = smooth((k - 0.3) / 0.7), turn = 2 * Math.PI * (k - 1) * 1.15;
       return { x: W2 / 2 + m * SWAY * Math.sin(turn), y: horizon + H * 0.06 + (stopY - horizon - H * 0.06) * s + H * 0.035 * Math.sin(turn * 2), r: wideR + (stopR - wideR) * s };
     };
-    const wideR = Math.min(W2 * 0.3, H * 0.42);
+    const wideR = Math.min(W2 * 0.25, H * 0.36);
+    const LIFT = [0.55, -0.75, 0.2, -1.35, 0.75, -0.35, -1], GLINT = ["#F3DFA6", "#CFE8B8", "#F6EBD0", "#F0C98A"];
+    const many2 = !search || !time || score < 3 ? 0 : Math.max(2, Math.min(7, 2 + Math.round(score / 11)));
+    const passers = Array.from({ length: many2 }, (_, i) => {
+      const gone = 0.34 + 0.62 * (i + Math.random() * 0.4) / Math.max(1, many2 - 0.6), pace = 2 * (1 - Math.min(0.9, gone - 0.1)) * score * PACES / time;
+      const pair = document.createElement("span");
+      pair.className = "eyes pass";
+      pair.innerHTML = "<i></i><i></i>";
+      pair.style.opacity = "0";
+      pair.style.setProperty("--glint", GLINT[i % GLINT.length]);
+      scene.append(pair);
+      return { pair, gone: Math.min(0.96, gone) * time, lasts: Math.max(700, Math.min(1300, 7 / pace)), side: (i % 2 ? 1 : -1) * m, lift: LIFT[(i + Math.floor(Math.random() * 2)) % LIFT.length], blink: 0.35 + Math.random() * 0.3 };
+    });
+    const pass = (t2, x, y, r) => {
+      for (const p of passers) {
+        const u = 1 - (p.gone - t2) / p.lasts;
+        if (u >= 1) {
+          p.pair.remove();
+          continue;
+        }
+        if (u <= 0) continue;
+        const near2 = 2.05 ** (u - 1), ex = W2 / 2 + p.side * (W2 / 2 + 12) * near2, ey = Math.max(14, Math.min(H - 24, horizon + p.lift * H * 0.3 * near2)), clear = (Math.hypot(ex - x, ey - y) - r * 1.02) / (r * 0.3);
+        p.pair.style.left = `${ex}px`;
+        p.pair.style.top = `${ey}px`;
+        p.pair.style.setProperty("--s", `${2.5 + 5 * near2 * near2}px`);
+        p.pair.style.opacity = String(Math.abs(u - p.blink) < 0.035 ? 0 : Math.max(0, Math.min(1, clear, u * 5)));
+      }
+    };
     const lead = () => {
       const v = LOOK / 7 / time, a = stride(1), b = stride(0.98), c = way[1];
       return { x: c.x - 2 * (a.x - b.x) / 0.02 * v, y: c.y - 2 * (a.y - b.y) / 0.02 * v };
@@ -1769,6 +1797,7 @@ html:has(.moon){background:#111B23}
     const arrive = () => {
       if (stage !== "walk") return;
       if (!search) return find();
+      for (const p of passers) p.pair.remove();
       stage = "search";
       began = performance.now();
       deep = score * PACES;
@@ -1810,6 +1839,7 @@ html:has(.moon){background:#111B23}
         if (stage === "walk" && time) {
           const l = stride(Math.min(1, k));
           light.aim(l.x, l.y, l.r);
+          pass(performance.now() - born, x, y, r);
         } else if (stage === "search" && swept) {
           const l = look((performance.now() - swept) / LOOK);
           light.aim(l.x, l.y, l.r, true, false);
@@ -1954,7 +1984,7 @@ html:has(.moon){background:#111B23}
       });
       scrollTo(0, 0);
       focusMain(root);
-      const stop = journey(el(root, ".scene"), saved.score, [], { search: true, ms: 2e3, pal: MOON, light: 136, onFound() {
+      const stop = journey(el(root, ".scene"), saved.score, [], { search: true, ms: 2300, pal: MOON, light: 136, onFound() {
         el(root, ".name").innerHTML = `${t.name}${t.note ? ` <i>${t.note}</i>` : ""}${next ? `<span>+${next.from - saved.score}</span>` : ""}`;
       } });
       return () => {

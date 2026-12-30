@@ -34,4 +34,5 @@ html:has(.moon){background:#111B23}
 .moon .name{text-shadow:0 1px 6px #0B1218,0 0 3px #0B1218}
 .moon .eyes i{background:#F3DFA6;box-shadow:0 0 var(--s) #E8C877}.moon .eyes.shy i,.moon .eyes.red i{background:#FF7A62;box-shadow:0 0 var(--s) #FF6A50}
 
+.moon .eyes.pass i{background:var(--glint);box-shadow:0 0 var(--s) var(--glint)}
 .name i{font-style:normal;font-weight:500;font-size:14px;color:var(--dim)}

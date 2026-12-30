@@ -340,7 +340,8 @@ await test('walk: only the eyes show until the torch settles, every animal is fo
     for (let i = 0; i < score; i++) await tap(page, await answer(page));
     await page.goto('about:blank'); await page.clock.fastForward(130_000); await page.goto(url);
     assert.equal(await page.textContent('.result h1'), String(score)); assert.ok(await page.isVisible('#share')); assert.equal(await page.$('.found'), null, 'the score comes first');
-    await page.clock.runFor(3_000); assert.ok(await page.$('.eyes.own'), 'eyes in the dark'); assert.equal(await page.$('.found'), null);
+    await page.clock.runFor(1_200); assert.equal(await page.locator('.eyes.pass').count() > 0, score > 2, 'others watch you pass');
+    await page.clock.runFor(1_900); assert.equal(await page.$('.eyes.pass'), null, 'and are behind you when you stop'); assert.ok(await page.$('.eyes.own'), 'eyes in the dark'); assert.equal(await page.$('.found'), null);
     await page.clock.runFor(4_500); assert.equal(await page.$('.eyes'), null, 'the eyes have faded');
     shown.push((await page.textContent('.name')).replace(/\+\d+$/, '').trim()); assert.deepEqual(page.problems, []); await page.context().close();
   }

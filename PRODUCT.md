@@ -42,7 +42,7 @@ Working name: Numbat, provisional until trademark checks before public launch. A
 ## Animals
 Provisional ranges, from scores in 120 seconds: kangaroo 0, wombat 20, echidna 30, platypus 40, night parrot 50, Tasmanian tiger 65 (extinct), drop bear 85 (mythical). Each is found where it would really live; only the drop bear is up a tree. No collections, unlocks, predators or currencies.
 
-After a daily round you walk in, the torch looks around while only the animal's eyes show, then settles on it: about 5 seconds, or steer it by hand. It never delays the score or Share.
+After a daily round you walk in, passing other eyes in the dark, more of them the further you go. The torch looks around while only the animal's eyes show, then settles on it: about 5 seconds in all, or steer it by hand. It never delays the score or Share.
 
 ## Words on screen
 The fewest words that carry the meaning. Fragments are fine, full sentences are not needed. If a screen works without a line of text, leave the line out.

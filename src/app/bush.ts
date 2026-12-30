@@ -31,7 +31,7 @@ export function torch(scene: HTMLElement, radius: number, onMove?: (x: number, y
     if (drift && !held && !locked && !calm && now - idleFrom > 2500) { tx = w * (.5 + .36 * Math.sin(now / 2300)); ty = h * (.55 + .27 * Math.sin(now / 1500 + 1)); }
     pull += (pace - pull) * .06; const k = calm ? 1 : held ? .34 : pull; x += (tx - x) * k; y += (ty - y) * k; r += (tr - r) * (calm ? 1 : .1);
     scene.style.setProperty('--x', `${x}px`); scene.style.setProperty('--y', `${y}px`); scene.style.setProperty('--r', `${r}px`);
-    for (const p of scene.querySelectorAll<HTMLElement>('.eyes:not(.own)')) { // the found animal's eyes are drawn by the journey
+    for (const p of scene.querySelectorAll<HTMLElement>('.eyes:not(.own,.pass)')) { // the found animal's eyes are drawn by the journey
       const px = +p.dataset.x! * w, py = +p.dataset.y! * h, away = Math.hypot(px - x, py - y) - r, near = away < 16;
       p.style.opacity = near ? '0' : String(Math.max(0, 1 - (away - 16) / 46)); // eyes only shine back at the edge of the light
       // The red pair never lets the torch land on it.
@@ -204,7 +204,24 @@ export function journey(scene: HTMLElement, score: number, friends: Mark[], { se
   const smooth = (v: number) => { const c = Math.max(0, Math.min(1, v)); return c * c * (3 - 2 * c); };
   // On the walk the torch swings gently with each stride. It is already moving the right way when you stop, so the look round carries on from it.
   const SWAY = W * .11, stride = (k: number) => { const s = smooth((k - .3) / .7), turn = 2 * Math.PI * (k - 1) * 1.15; return { x: W / 2 + m * SWAY * Math.sin(turn), y: horizon + H * .06 + (stopY - horizon - H * .06) * s + H * .035 * Math.sin(turn * 2), r: wideR + (stopR - wideR) * s }; };
-  const wideR = Math.min(W * .3, H * .42);
+  const wideR = Math.min(W * .25, H * .36);
+  // Others watch you go by: pairs of eyes in the dark beside the torch, low in the grass or up in the trees. The deeper you walk, the more you pass.
+  // Each moves with the bush but never too fast to notice, and all are behind you before you stop. Red is kept for the drop bear.
+  const LIFT = [.55, -.75, .2, -1.35, .75, -.35, -1], GLINT = ['#F3DFA6', '#CFE8B8', '#F6EBD0', '#F0C98A'];
+  const many = !search || !time || score < 3 ? 0 : Math.max(2, Math.min(7, 2 + Math.round(score / 11)));
+  const passers = Array.from({ length: many }, (_, i) => {
+    const gone = .34 + .62 * (i + Math.random() * .4) / Math.max(1, many - .6), pace = 2 * (1 - Math.min(.9, gone - .1)) * score * PACES / time; // paces each millisecond
+    const pair = document.createElement('span'); pair.className = 'eyes pass'; pair.innerHTML = '<i></i><i></i>'; pair.style.opacity = '0'; pair.style.setProperty('--glint', GLINT[i % GLINT.length]!); scene.append(pair);
+    return { pair, gone: Math.min(.96, gone) * time, lasts: Math.max(700, Math.min(1300, 7 / pace)), side: (i % 2 ? 1 : -1) * m, lift: LIFT[(i + Math.floor(Math.random() * 2)) % LIFT.length]!, blink: .35 + Math.random() * .3 };
+  });
+  const pass = (t: number, x: number, y: number, r: number) => {
+    for (const p of passers) {
+      const u = 1 - (p.gone - t) / p.lasts; if (u >= 1) { p.pair.remove(); continue; } if (u <= 0) continue;
+      const near = 2.05 ** (u - 1), ex = W / 2 + p.side * (W / 2 + 12) * near, ey = Math.max(14, Math.min(H - 24, horizon + p.lift * H * .3 * near)), clear = (Math.hypot(ex - x, ey - y) - r * 1.02) / (r * .3);
+      p.pair.style.left = `${ex}px`; p.pair.style.top = `${ey}px`; p.pair.style.setProperty('--s', `${2.5 + 5 * near * near}px`);
+      p.pair.style.opacity = String(Math.abs(u - p.blink) < .035 ? 0 : Math.max(0, Math.min(1, clear, u * 5)));
+    }
+  };
   // The first bend starts at the speed and direction of the last stride.
   const lead = () => { const v = LOOK / 7 / time, a = stride(1), b = stride(.98), c = way[1]!; return { x: c.x - 2 * (a.x - b.x) / .02 * v, y: c.y - 2 * (a.y - b.y) / .02 * v }; };
   const look = (t: number) => {
@@ -234,7 +251,7 @@ export function journey(scene: HTMLElement, score: number, friends: Mark[], { se
   };
   const find = () => { if (stage === 'found') return; if (stage === 'walk') { stage = 'search'; deep = score * PACES; view.bob(0); } stage = 'found'; clearTimeout(wait); if (soft && search) { here = true; if (!swept) light.pace(.075, .008); return; } light.aim(endX, floor - lamp * .55, lamp); scene.classList.add('found'); if (search) scene.classList.add('hidefires'); scene.querySelectorAll('.eyes').forEach((e) => e.remove()); onFound?.(); };
   const arrive = () => {
-    if (stage !== 'walk') return; if (!search) return find();
+    if (stage !== 'walk') return; if (!search) return find(); for (const p of passers) p.pair.remove();
     stage = 'search'; began = performance.now(); deep = score * PACES; view.bob(0);
     scene.insertAdjacentHTML('beforeend', eyes((off.x + ((art === 'perch' ? .33 : t.ex) - .5) * small) / W, (off.y - small * tall * (1 - (art === 'perch' ? .29 : t.ey))) / H, 7, `${bear ? 'red' : ''}${soft ? ' own' : ''}`));
     if (!soft) { light.aim(off.x < W / 2 ? W * .86 : W * .14, floor, 50, true); wait = window.setTimeout(find, calm ? 0 : 7000); return; }
@@ -247,7 +264,7 @@ export function journey(scene: HTMLElement, score: number, friends: Mark[], { se
     else if (stage === 'search' && (!soft || light.held()) && performance.now() - began > 350 && Math.hypot(x - off.x, y - off.y + small * tall / 2) < 40) find();
     if (soft && search) {
       const k = time ? (performance.now() - born) / time : 1; homely = stage === 'walk' ? Math.max(0, Math.min(1, (k - .6) / .4)) : Math.min(1, homely + .08);
-if (stage === 'walk' && time) { const l = stride(Math.min(1, k)); light.aim(l.x, l.y, l.r); } else if (stage === 'search' && swept) { const l = look((performance.now() - swept) / LOOK); light.aim(l.x, l.y, l.r, true, false); }
+if (stage === 'walk' && time) { const l = stride(Math.min(1, k)); light.aim(l.x, l.y, l.r); pass(performance.now() - born, x, y, r); } else if (stage === 'search' && swept) { const l = look((performance.now() - swept) / LOOK); light.aim(l.x, l.y, l.r, true, false); }
       if (stage !== 'walk') follow(x, y, r); if (landed) close = calm ? 1 : Math.min(1, close + .022); }
     else if (stage === 'found') close = calm ? 1 : Math.min(1, close + (bear ? .045 : .035));
     if (soft && bear && stage === 'found') view.bob(H * .34 * close * close * (3 - 2 * close)); // look up into the tree

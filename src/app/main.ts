@@ -103,7 +103,7 @@ function results(f: Finished, earlier = store.history(f.saved.kind).filter((r) =
     let here = true;
     void count(saved).then(() => { if (here && shown === 0) open(0); });
     scrollTo(0, 0); focusMain(root);
-    const stop = journey(el(root, '.scene'), saved.score, [], { search: true, ms: 2000, pal: MOON, light: 136, onFound() {
+    const stop = journey(el(root, '.scene'), saved.score, [], { search: true, ms: 2300, pal: MOON, light: 136, onFound() {
       el(root, '.name').innerHTML = `${t.name}${t.note ? ` <i>${t.note}</i>` : ''}${next ? `<span>+${next.from - saved.score}</span>` : ''}`;
     } });
     return () => { here = false; stop(); };
