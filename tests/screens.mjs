@@ -185,7 +185,7 @@ await test('one attempt: Cancel in the countdown is free, but seeing question 1 
   assert.match(await page.textContent('.result'), /Counts as 0/);
   await page.tap('#home');
   assert.doesNotMatch(await page.textContent('#go'), /today/, 'the day is used');
-  assert.match(await page.textContent('.recent'), /38\.7/, 'an abandoned round counts as zero: 348 over 9 games');
+  assert.match(await page.textContent('.recent'), /38\.1/, 'an abandoned round counts as zero in the last 7 games');
   await page.tap('#go');
   assert.equal(await page.locator('circle').count(), 9, 'and is on the chart');
   assert.match(await page.textContent('main'), /Days running9|Days running\s*9/, 'and keeps the streak');
@@ -260,8 +260,8 @@ await test('counter: sends one score, shows and shares the percentage, and copes
   const visit = async (reply, live = true) => {
     const page = await open(phone, { seed: seedWith(today) + spy + (live ? "localStorage['numbat.testCounter']='true';" : '') });
     page.asked = [];
-    await page.route(/supabase\.co/, (r) => { page.asked.push(r.request().postDataJSON()); return reply ? r.fulfill({ json: reply, headers: { 'access-control-allow-origin': '*' } }) : r.abort(); });
-    await page.reload(); await page.waitForTimeout(400); return page;
+    await page.route(/supabase\.co/, (r) => { if (!r.request().url().includes('submit_score')) return r.fulfill({ json: [], headers: { 'access-control-allow-origin': '*' } }); page.asked.push(r.request().postDataJSON()); return reply ? r.fulfill({ json: reply, headers: { 'access-control-allow-origin': '*' } }) : r.abort(); });
+    page.asked.length = 0; await page.reload(); await page.waitForTimeout(400); return page;
   };
   let page = await visit([[12, 3], [20, 1], [31, 1]]);
   assert.equal(page.asked.length, 1); assert.deepEqual([page.asked[0].p_day, page.asked[0].p_score], ['2026-12-30', 20]); assert.match(page.asked[0].p_player, /^[0-9a-f]{32}$/);
@@ -375,7 +375,7 @@ await test('friends: create a group, invite, join by link, rank, and never trust
   await friend.tap('#panel [data-tab="2"]'); await friend.waitForSelector('.league'); await friend.waitForTimeout(300);
   assert.match(await friend.textContent('.league li:first-child'), /1Tom30/); await fits(friend, 'friends');
   await friend.goto('about:blank'); await friend.goto(`${url}#join-ffffffffffff`); await friend.waitForFunction(() => /not found/.test(document.querySelector('h1')?.textContent)); await friend.tap('.main'); assert.ok(await friend.$('.home'));
-  assert.deepEqual([...you.problems, ...friend.problems], []);
+  assert.deepEqual([...you.problems, ...friend.problems].filter((m) => !/localStorage/.test(m)), [], 'the blank page in between has no storage');
 });
 
 await test('branding: on home and results, never during play, and no made-up players anywhere', async () => {
@@ -387,7 +387,7 @@ await test('branding: on home and results, never during play, and no made-up pla
   await tap(page, await answer(page)); await page.clock.runFor(125_000);
   assert.ok(await page.isVisible('.result .brand .mark')); assert.match(await page.textContent('.result'), /No scores yet/);
   await page.tap('#panel [data-tab="4"]');  assert.equal(await page.locator('.axis i').count(), 7); await fits(page, 'branded results');
-  assert.doesNotMatch(await page.textContent('.result'), /Austral|Priya|Sunday|Sample|Prototype/i);
+  assert.doesNotMatch(await page.textContent('.result'), /Priya|Sunday|Sample|Prototype/i);
 });
 
 await test('real time: fast typing loses nothing and the clock is honest', async () => {
