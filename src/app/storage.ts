@@ -51,6 +51,11 @@ export const store = {
   /** Today's totals from the score counter: how many players got each score. */
   totals: () => read<{ day: string; pairs: [number, number][] } | null>(`${EDITION.store}.totals`, null),
   setTotals: (t: { day: string; pairs: [number, number][] }) => write(`${EDITION.store}.totals`, t),
+  /** Friends groups as last seen, and the name this player gave. */
+  clubs: () => read<{ day: string; clubs: unknown } | null>(`${EDITION.store}.clubs`, null),
+  setClubs: (c: { day: string; clubs: unknown }) => write(`${EDITION.store}.clubs`, c),
+  nick: () => read(`${EDITION.store}.nick`, ''),
+  setNick: (name: string) => write(`${EDITION.store}.nick`, name),
   testCounter: () => read(`${EDITION.store}.testCounter`, false),
   autoClear: () => read(`${EDITION.store}.autoClear`, true),
   setAutoClear: (on: boolean) => write(`${EDITION.store}.autoClear`, on),

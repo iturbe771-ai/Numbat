@@ -3,8 +3,10 @@ import { mean } from '../engine/result.ts';
 import { historyChart } from './chart.ts';
 import { betterThan, count } from './everyone.ts';
 import { brand } from './brand.ts';
+import { clubsNow } from './friends.ts';
 import { onShare, pageLink } from './share.ts';
 import { shareText } from '../engine/share.ts';
+import { dayTabs, wireDayTabs } from './daytabs.ts';
 import { el, stripHtml } from './dom.ts';
 import { store, type Kind, type SavedRound } from './storage.ts';
 import { countdown, facts, focusMain } from './ui.ts';
@@ -29,8 +31,8 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
       ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button></div>'
       : '<button class="main" id="go">Play today</button><button class="second" id="practice">Practice</button>'}
     <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? 'Free. No sign-up' : '1 go a day'}</p>
-    ${isNew ? '' : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ''}${facts([[scores.length < 30 ? 'Average so far' : '30-game average', mean(scores.slice(-30)).toFixed(1)], ['Best', Math.max(...scores)], ['Played', scores.length]])}${today ? '' : '<button class="link" id="progress">Progress</button>'}</section>`}
-    <p class="note foot">History on this device. Score sent anonymously</p>
+    ${today ? dayTabs(today, daily) : isNew ? '' : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ''}${facts([[scores.length < 30 ? 'Average so far' : '30-game average', mean(scores.slice(-30)).toFixed(1)], ['Best', Math.max(...scores)], ['Played', scores.length]])}<button class="link" id="progress">Progress</button></section>`}
+    <p class="note foot">History on this device. ${clubsNow().length ? 'Friends see your name and scores' : 'Score sent anonymously'}</p>
     <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">
       <h2 id="sheet-title">Settings</h2>
       ${setting('clear', 'Clear wrong answers', store.autoClear(), 'Flash red, vanish', 'Stay red until deleted')}
@@ -43,8 +45,8 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
   on('#go', () => (today ? go.progress() : go.start('daily')));
   if (today) {
     onShare(root.querySelector('#share'), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink(), [betterThan(today)].filter(Boolean)));
-    const better = el(root, '#better');
-    void count(today).then(() => { better.textContent = betterThan(today); });
+    const better = el(root, '#better'), counted = count(today), redraw = wireDayTabs(root, today, daily, counted);
+    void counted.then(() => { better.textContent = betterThan(today); redraw(); });
   }
   on('#practice', () => go.start('practice'));
   on('#progress', go.progress);

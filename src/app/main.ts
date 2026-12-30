@@ -8,6 +8,7 @@ import { brand } from './brand.ts';
 import { historyChart } from './chart.ts';
 import { el, stripHtml } from './dom.ts';
 import { betterThan, count, everyoneHtml } from './everyone.ts';
+import { friendsPanel, invited, joinScreen, friendsOn, refreshClubs } from './friends.ts';
 import { homeScreen, raceIntro } from './home.ts';
 import { finish, playScreen, rivals, type Finished } from './play.ts';
 import { progressScreen } from './progress.ts';
@@ -33,7 +34,9 @@ function message(saved: SavedRound): string {
 
 /** Everyone on the ground, by its own home. */
 const HOMES = [['kangaroo', .36, .6, 50], ['parrot', .82, .72, 62], ['platypus', .64, .9, 112], ['echidna', .2, .86, 92]] as const;
+let invite = invited(); // kept until any running round is finished
 const home = (): void => show(() => {
+  if (invite) { const code = invite; invite = ''; return joinScreen(root, code, home); }
   const day = utcDay(Date.now()), now = todays();
   homeScreen(root, now, { start, progress: () => progress() });
   const plain = root.querySelector('#share');
@@ -54,6 +57,7 @@ const progress = (kind = 0): void => show(() => { progressScreen(root, home, kin
 function start(kind: Kind): void {
   if (resume()) return; // a round is already running, perhaps in another tab
   if (kind === 'daily' && todays()) return home();
+  if (kind === 'daily') void refreshClubs(); // so friends' fires are ready by the end
   // The day here is provisional: play.ts sets it again when question 1 appears.
   const day = utcDay(Date.now());
   const begin = () => play({
@@ -87,23 +91,26 @@ function results(f: Finished, earlier = store.history(f.saved.kind).filter((r) =
     const averages = ([[7, '7-game average'], [30, '30-game average']] as const).filter(([n]) => scores.length >= n).map(([n, name]) => [name, mean(scores.slice(-n)).toFixed(1)] as const);
     const panels = [
       () => `<div id="everyone">${everyoneHtml(saved, usual)}</div>`,
+      () => '<div id="friends"></div>',
       () => `<h2>Daily rounds</h2>${all.length > 1 ? historyChart(all, { show: 30, height: 150, byDate: true }) : ''}${facts([...(averages.length ? averages : [['Average so far', mean(scores).toFixed(1)] as const]), ['Best', Math.max(...scores)]])}<button class="link" id="progress">Progress</button>`,
       () => `${sections(result.sections, earlier)}${facts([['Longest run', result.longestRun], ['Wrong', saved.misses], ['Days running', dayStreak(all.map((r) => r.day), saved.day)]])}`];
     root.innerHTML = `<main class="result"><header>${brand}<span>Round ${roundNumber(Date.parse(saved.day))}</span></header>
       <div class="score"><h1>${saved.score}</h1><div class="verdict"><p>${comparison(saved.score, earlier)}</p></div></div>${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
       <div class="scene big"><p class="name"></p></div>
-      <div class="actions"><button class="main" id="share">Share</button></div>${tabs('panel', ['Everyone', 'You', 'Pace'], 0)}<section class="panel"></section>
+      <div class="actions"><button class="main" id="share">Share</button></div>${tabs('panel', ['Everyone', 'Friends', 'You', 'Pace'], 0)}<section class="panel"></section>
       <div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div></main>`;
-    const panel = el(root, '.panel'); let shown = 0;
-    const open = (i: number) => { shown = i; panel.innerHTML = panels[i]!(); root.querySelectorAll('#panel [data-tab]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); on('#progress', () => progress()); };
+    const counted = count(saved), panel = el(root, '.panel'); let shown = 0;
+    const open = (i: number) => { shown = i; panel.innerHTML = panels[i]!(); root.querySelectorAll('#panel [data-tab]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); on('#progress', () => progress()); const friends = panel.querySelector<HTMLElement>('#friends'); if (friends) friendsPanel(friends, counted); };
     open(0);
     el(root, '#panel').addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-tab]'); if (b) open(+b.dataset.tab!); });
     onShare(root.querySelector('#share'), () => message(saved));
     on('#again', () => start('practice')); on('#home', home);
     let here = true;
-    void count(saved).then(() => { if (here && shown === 0) open(0); });
+    void counted.then(() => { if (here && shown === 0) open(0); });
     scrollTo(0, 0); focusMain(root);
-    const stop = journey(el(root, '.scene'), saved.score, [], { search: true, ms: 2300, pal: MOON, light: 136, onFound() {
+    // Friends who have already played today, as campfires where their score got them. The six nearest to yours.
+    const fires = friendsOn(saved.day).sort((a, b) => Math.abs(a.score - saved.score) - Math.abs(b.score - saved.score)).slice(0, 6).map((m, i) => ({ name: m.name, at: m.score, kind: 'fire', side: i % 2 ? 1 : -1 }));
+    const stop = journey(el(root, '.scene'), saved.score, fires, { search: true, ms: 2300, pal: MOON, light: 136, onFound() {
       el(root, '.name').innerHTML = `${t.name}${t.note ? ` <i>${t.note}</i>` : ''}${next ? `<span>+${next.from - saved.score}</span>` : ''}`;
     } });
     return () => { here = false; stop(); };
@@ -122,4 +129,5 @@ function resume(): boolean {
   else results(finish(active));
   return true;
 }
+addEventListener('hashchange', () => { invite = invited(); if (invite && !store.active()) home(); });
 if (!resume()) home();

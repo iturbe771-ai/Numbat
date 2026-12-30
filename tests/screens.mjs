@@ -57,7 +57,7 @@ await test('phone: a whole daily round with the number pad', async () => {
   await page.clock.runFor(60_000);
   assert.equal(await page.textContent('.result h1'), '46');
   assert.match(await page.textContent('.result header'), /Round 1/);
-  await page.tap('#panel [data-tab="2"]');
+  await page.tap('#panel [data-tab="3"]');
   assert.deepEqual(await page.locator('.result .facts dd').allTextContents(), ['41', '1', '1'], 'longest run, wrong, days running');
   await fits(page, 'result'); await page.screenshot({ path: 'test-output/phone-result.png', fullPage: true });
   assert.equal(await page.textContent('.result .main'), 'Share', 'sharing is the main action after a daily round');
@@ -66,6 +66,8 @@ await test('phone: a whole daily round with the number pad', async () => {
   await page.reload();
   assert.doesNotMatch(await page.textContent('#go'), /today/, 'the daily round cannot be played twice');
   assert.match(await page.textContent('.recent'), /Daily rounds.*46/s, 'home shows daily results');
+  assert.ok(await page.isVisible('#everyone')); await page.tap('.recent [data-tab="3"]');
+  assert.deepEqual(await page.locator('.facts dd:visible').allTextContents(), ['41', '1', '1'], 'pace is still there after a reload'); assert.equal(await page.isVisible('#everyone'), false); await fits(page, 'home pace');
   await page.clock.fastForward(13 * 3_600_000); await page.reload();
   assert.match(await page.textContent('#go'), /today/, 'a new round opens after midnight UTC');
   assert.deepEqual(page.problems, []);
@@ -348,6 +350,34 @@ await test('walk: only the eyes show until the torch settles, every animal is fo
   assert.deepEqual(shown, ['Kangaroo', 'Wombat', 'Echidna', 'Platypus', 'Night parrot', 'Tasmanian tiger extinct', 'Drop bear mythical']);
 });
 
+await test('friends: create a group, invite, join by link, rank, and never trust a name as page code', async () => {
+  const clubs = {}, scores = {}, code = 'abcdef012345';
+  const reply = (fn, a) => {
+    if (fn.startsWith('submit_score')) { scores[a.p_player] ??= a.p_score; return Object.values(scores).map((s) => [s, 1]); }
+    if (fn === 'club_create') { clubs[code] = { name: a.p_name, m: { [a.p_player]: a.p_nick } }; return code; }
+    if (fn === 'club_name') return clubs[a.p_code]?.name ?? null;
+    if (fn === 'club_join') { if (!clubs[a.p_code]) return false; clubs[a.p_code].m[a.p_player] = a.p_nick; return true; }
+    if (fn === 'club_mine') return Object.entries(clubs).filter(([, c]) => c.m[a.p_player]).map(([k, c]) => ({ code: k, name: c.name, members: Object.entries(c.m).map(([p, nick]) => ({ nick, you: p === a.p_player, today: scores[p] ?? null, w: null, wn: 0, m: null, mn: 0 })) }));
+    return null;
+  };
+  const device = async (score) => {
+    const page = await open(phone, { seed: `${seedWith(score ? played(1, 'daily', { day: '2026-12-30', score }) : [])};localStorage['numbat.testCounter']='true';window.sent=[];navigator.share=async(d)=>{sent.push(d.text)}` });
+    await page.route(/supabase\.co/, (r) => r.fulfill({ json: reply(r.request().url().split('/').at(-1), r.request().postDataJSON()), headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }));
+    await page.reload(); return page;
+  };
+  const you = await device(20);
+  assert.deepEqual(await you.locator('#panel button').allTextContents(), ['Everyone', 'Friends', 'You', 'Pace']);
+  await you.tap('#panel [data-tab="1"]'); await you.fill('#nick', '<img src=x onerror=alert(1)>'.slice(0, 16)); await you.fill('#club', 'Sunday'); await you.tap('.join .second');
+  await you.waitForSelector('.league'); assert.equal(await you.locator('.league img').count(), 0); await you.tap('[data-invite]');
+  const link = (await you.evaluate(() => sent))[0].split('\n')[1]; assert.equal(link, `${url}#join-${code}`);
+  const friend = await device(30); await friend.goto('about:blank'); await friend.goto(link);
+  await friend.fill('#nick', 'Tom'); await friend.tap('.main'); await friend.waitForSelector('.joining .league'); await friend.tap('.main');
+  await friend.tap('#panel [data-tab="1"]'); await friend.waitForSelector('.league'); await friend.waitForTimeout(300);
+  assert.match(await friend.textContent('.league li:first-child'), /1Tom30/); await fits(friend, 'friends');
+  await friend.goto('about:blank'); await friend.goto(`${url}#join-ffffffffffff`); await friend.waitForFunction(() => /not found/.test(document.querySelector('h1')?.textContent)); await friend.tap('.main'); assert.ok(await friend.$('.home'));
+  assert.deepEqual([...you.problems, ...friend.problems], []);
+});
+
 await test('branding: on home and results, never during play, and no made-up players anywhere', async () => {
   const page = await open(phone);
   assert.equal(await page.title(), 'Numbat'); assert.ok(await page.isVisible('.home .brand .mark'));
@@ -356,8 +386,8 @@ await test('branding: on home and results, never during play, and no made-up pla
   assert.equal(await page.$('.brand'), null); assert.doesNotMatch(await page.textContent('main'), /Numbat/);
   await tap(page, await answer(page)); await page.clock.runFor(125_000);
   assert.ok(await page.isVisible('.result .brand .mark')); assert.match(await page.textContent('.result'), /Chart coming soon/);
-  await page.tap('#panel [data-tab="2"]');  assert.equal(await page.locator('.axis i').count(), 7); await fits(page, 'branded results');
-  assert.doesNotMatch(await page.textContent('.result'), /Austral|Priya|Sunday|Friends|Sample|Prototype/i);
+  await page.tap('#panel [data-tab="3"]');  assert.equal(await page.locator('.axis i').count(), 7); await fits(page, 'branded results');
+  assert.doesNotMatch(await page.textContent('.result'), /Austral|Priya|Sunday|Sample|Prototype/i);
 });
 
 await test('real time: fast typing loses nothing and the clock is honest', async () => {

@@ -1,5 +1,5 @@
 /** Phones open their own share screen, which includes Copy. Computers copy straight away. */
-async function send(button: HTMLElement, text: string): Promise<void> {
+export async function send(button: HTMLElement, text: string): Promise<void> {
   if (matchMedia('(pointer: coarse)').matches && navigator.share) {
     try { return await navigator.share({ text }); } catch (e) {
       if ((e as Error).name === 'AbortError') return; // the player closed it
