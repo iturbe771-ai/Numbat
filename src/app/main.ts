@@ -10,12 +10,13 @@ import { el, stripHtml } from './dom.ts';
 import { betterThan, count, everyoneHtml } from './everyone.ts';
 import { countryPanel } from './country.ts';
 import { friendsPanel, invited, joinScreen, friendsOn, refreshClubs } from './friends.ts';
+import { answersScreen } from './answers.ts';
 import { homeScreen, raceIntro } from './home.ts';
 import { finish, playScreen, rivals, type Finished } from './play.ts';
 import { progressScreen } from './progress.ts';
 import { comparison, resultScreen, sections } from './results.ts';
 import { onShare, pageLink } from './share.ts';
-import { questionsVersion, randomId, store, type ActiveRound, type Kind, type SavedRound } from './storage.ts';
+import { questionsVersion, randomId, store, type ActiveRound, type Kind, type RoundLog, type SavedRound } from './storage.ts';
 import { facts, focusMain, tabs } from './ui.ts';
 import { bushView, eyes, journey, MOON, tierOf, TIERS, torch, type Beast } from './bush.ts';
 
@@ -39,7 +40,7 @@ let invite = invited(); // kept until any running round is finished
 const home = (): void => show(() => {
   if (invite) { const code = invite; invite = ''; return joinScreen(root, code, home); }
   const day = utcDay(Date.now()), now = todays();
-  homeScreen(root, now, { start, progress: () => progress() });
+  homeScreen(root, now, { start, progress: () => progress(), answers: (log) => answers(log, home) });
   const plain = root.querySelector('#share');
   if (plain && now) { const share = plain.cloneNode(true) as HTMLElement; plain.replaceWith(share); onShare(share, () => message(now)); }
   const main = el(root, '.home'), top = document.createElement('div');
@@ -55,6 +56,7 @@ const home = (): void => show(() => {
 });
 const progress = (kind = 0): void => show(() => { progressScreen(root, home, kind); scrollTo(0, 0); });
 
+const answers = (log: RoundLog, back: () => void): void => show(() => answersScreen(root, log, back));
 function start(kind: Kind): void {
   if (resume()) return; // a round is already running, perhaps in another tab
   if (kind === 'daily' && todays()) return home();
@@ -85,7 +87,7 @@ function play(round: ActiveRound, resuming: boolean): void {
 /** The score and every button are there from the first moment. The walk never holds anything up. */
 function results(f: Finished, earlier = store.history(f.saved.kind).filter((r) => r.finishedAt !== f.saved.finishedAt)): void {
   const { saved, result } = f;
-  if (saved.kind === 'practice') return show(() => resultScreen(root, f, earlier, { practise: () => start('practice'), progress: () => progress(), home }));
+  if (saved.kind === 'practice') return show(() => resultScreen(root, f, earlier, { practise: () => start('practice'), progress: () => progress(), home, answers: () => answers(f.log, home) }));
   show(() => {
     const at = tierOf(saved.score), t = TIERS[at]!, next = TIERS[at + 1], all = [...earlier, saved], scores = all.map((r) => r.score);
     const usual = earlier.length ? Math.round(mean(earlier.slice(-30).map((r) => r.score))) : null;
@@ -100,13 +102,13 @@ function results(f: Finished, earlier = store.history(f.saved.kind).filter((r) =
       <div class="score"><h1>${saved.score}</h1><div class="verdict"><p>${comparison(saved, earlier)}</p></div></div>${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
       <div class="scene big"><p class="name"></p></div>
       <div class="actions"><button class="main" id="share">Share</button></div>${tabs('panel', ['Everyone', 'Country', 'Friends', 'You', 'Pace'], 0)}<section class="panel"></section>
-      <div class="pair"><button class="second" id="again">Practice</button><button class="second" id="home">Done</button></div></main>`;
+      <div class="pair"><button class="second" id="again">Practice</button><button class="second" id="answers">Answers</button><button class="second" id="home">Done</button></div></main>`;
     const counted = count(saved), panel = el(root, '.panel'); let shown = 0;
     const open = (i: number) => { shown = i; panel.innerHTML = panels[i]!(); root.querySelectorAll('#panel [data-tab]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); on('#progress', () => progress()); const friends = panel.querySelector<HTMLElement>('#friends'); if (friends) friendsPanel(friends, counted); const country = panel.querySelector<HTMLElement>('#country-tab'); if (country) countryPanel(country, saved, usual, counted); };
     open(0);
     el(root, '#panel').addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-tab]'); if (b) open(+b.dataset.tab!); });
     onShare(root.querySelector('#share'), () => message(saved));
-    on('#again', () => start('practice')); on('#home', home);
+    on('#again', () => start('practice')); on('#home', home); on('#answers', () => answers(f.log, home));
     let here = true;
     void counted.then(() => { if (!here) return; el(root, '.verdict p').innerHTML = comparison(saved, earlier); if (shown === 0) open(0); });
     scrollTo(0, 0); focusMain(root);

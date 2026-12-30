@@ -375,6 +375,20 @@ await test('friends: create a group, invite, join by link, rank, and never trust
   assert.deepEqual([...you.problems, ...friend.problems].filter((m) => !/localStorage/.test(m)), [], 'the blank page in between has no storage');
 });
 
+await test('answers: every sum, wrong tries, and the one the clock beat, still there after a reload', async () => {
+  const page = await open(phone);
+  await page.tap('#go'); await page.clock.runFor(2_200); const met = [];
+  for (let i = 0; i < 4; i++) {
+    const right = await answer(page); met.push(`${await page.textContent('#sum')} = ${right}`);
+    if (i === 1) await tap(page, right.slice(0, -1) + ((+right.at(-1) + 1) % 10 || 1));
+    await tap(page, right); await page.clock.runFor(900);
+  }
+  met.push(`${await page.textContent('#sum')} = ${await answer(page)}`);
+  await page.clock.runFor(130_000);
+  const check = async () => { await page.tap('#answers'); assert.deepEqual(await page.locator('.answer-list li > span:nth-child(2)').allTextContents(), met); assert.equal(await page.locator('.answer-list s').count(), 1); assert.match(await page.textContent('.answer-list li:last-child'), /Time$/); await fits(page, 'answers'); await shot(page, 'answers'); await page.tap('#back'); };
+  await check(); assert.ok(await page.$('.home')); await page.reload(); await check(); assert.deepEqual(page.problems, []);
+});
+
 await test('branding: on home and results, never during play, and no made-up players anywhere', async () => {
   const page = await open(phone);
   assert.equal(await page.title(), 'Numbat'); assert.ok(await page.isVisible('.home .brand .mark'));

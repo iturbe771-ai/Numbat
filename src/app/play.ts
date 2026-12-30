@@ -4,9 +4,9 @@ import { createRound, orderForPlayer, questionText } from '../engine/questions.t
 import { summarise, usualBy, type Result } from '../engine/result.ts';
 import { createClock } from './clock.ts';
 import { calmMotion, el, markClass, stripHtml } from './dom.ts';
-import { questionsVersion, store, type ActiveRound, type InputType, type Kind, type SavedRound } from './storage.ts';
+import { questionsVersion, store, type ActiveRound, type InputType, type Kind, type RoundLog, type SavedRound } from './storage.ts';
 
-export interface Finished { saved: SavedRound; result: Result }
+export interface Finished { saved: SavedRound; result: Result; log: RoundLog }
 
 export function questionsFor(round: Pick<ActiveRound, 'seed' | 'kind' | 'day'>) {
   return orderForPlayer(round.kind === 'daily' ? createRound(round.seed, weekdayOf(round.day)) : createRound(round.seed), `${round.seed}:${store.player()}`);
@@ -20,7 +20,9 @@ export function finish(round: ActiveRound): Finished {
   };
   store.setActive(null);
   store.add(saved);
-  return { saved, result };
+  const log: RoundLog = { kind: round.kind, day: round.day, seed: round.seed, entries: round.entries, questions: questionsVersion(round) };
+  if (round.kind === 'daily') store.setLog(log);
+  return { saved, result, log };
 }
 
 /** Show a run once it is worth protecting. */

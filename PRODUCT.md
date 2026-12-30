@@ -57,6 +57,8 @@ After today's round, the home screen keeps the same tabs, so the numbers can be 
 ## Friends
 A player gives a name (16 characters), names a group (24) and sends the invite link. No sign-up. One round counts in every group; up to 10 groups each, 50 people a group. Tables: today, this week (total points since Monday, UTC, so a missed day costs points), 30 days (average, from 15). Averages use calendar days and only days played. Equal scores share the best rank. Leaving deletes your name from the group, and an empty group is deleted. Only members can see a group.
 
+Answers lists every sum of the round with its answer, wrong tries crossed out, the time each took, and the sum the clock beat. Today's list stays available from the home screen.
+
 ## Sharing
 Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, pace squares, the animal spotted and the link. No average or personal best line. "Better than X% of players" follows the animal whenever at least one player has been beaten that day, at any number of players (owner's decision). Practice cannot be shared.
 
