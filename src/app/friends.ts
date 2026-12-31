@@ -2,7 +2,8 @@ import { utcDay } from '../engine/day.ts';
 import { EDITION } from '#game';
 import { el } from './dom.ts';
 import { ask, note } from './everyone.ts';
-import { pageLink, send } from './share.ts';
+import { send } from './share.ts';
+import { inviteLink } from './sources.ts';
 import { store } from './storage.ts';
 import { tabs } from './ui.ts';
 
@@ -56,7 +57,7 @@ export function friendsPanel(box: HTMLElement, ready: Promise<unknown> = Promise
     }
     box.innerHTML = `${tabs('period', PERIODS.map((p) => p.name), period)}${clubs.map((c, i) => `<section class="club"><h2>${safe(c.name)}</h2>${table(c, period)}<div class="club-row"><button class="second" data-invite="${i}">Invite</button><button class="link" data-leave="${i}">Leave</button></div></section>`).join('')}<button class="link" id="more">New group</button>`;
     el(box, '#period').addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-tab]'); if (b) { period = +b.dataset.tab!; draw(); } });
-    box.querySelectorAll<HTMLElement>('[data-invite]').forEach((b) => b.addEventListener('click', () => { const c = clubs[+b.dataset.invite!]!; void send(b, `Join ${c.name} on ${EDITION.title}\n${pageLink()}#join-${c.code}`); note('invite'); }));
+    box.querySelectorAll<HTMLElement>('[data-invite]').forEach((b) => b.addEventListener('click', () => { const c = clubs[+b.dataset.invite!]!; void send(b, `Join ${c.name} on ${EDITION.title}\n${inviteLink(c.code)}`); note('invite'); }));
     box.querySelectorAll<HTMLElement>('[data-leave]').forEach((b) => b.addEventListener('click', async () => {
       if (b.textContent === 'Leave') { b.textContent = 'Sure? Leave'; return; }
       await ask('club_leave', { p_code: clubs[+b.dataset.leave!]!.code, p_player: store.player() }); await refreshClubs(); draw();
@@ -66,9 +67,6 @@ export function friendsPanel(box: HTMLElement, ready: Promise<unknown> = Promise
   draw();
   void ready.then(refreshClubs).then(() => { if (box.isConnected && JSON.stringify(clubsNow()) !== seen && !adding && !box.contains(document.activeElement)) draw(); });
 }
-
-/** The group code in an invite link. */
-export const invited = (): string => /^#join-([0-9a-f]{12})$/.exec(location.hash)?.[1] ?? '';
 
 /** What an invited friend sees first. */
 export function joinScreen(root: HTMLElement, code: string, done: () => void): void {

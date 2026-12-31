@@ -6,12 +6,12 @@ import { QUESTIONS_VERSION, RULES_VERSION } from '../engine/questions.ts';
 import { shareText } from '../engine/share.ts';
 import { answersScreen } from './answers.ts';
 import { betterThan } from './everyone.ts';
-import { invited, joinScreen, refreshClubs } from './friends.ts';
+import { joinScreen, refreshClubs } from './friends.ts';
 import { homeScreen, raceIntro } from './home.ts';
 import { finish, playScreen, rivals, type Finished } from './play.ts';
 import { progressScreen } from './progress.ts';
 import { resultScreen } from './results.ts';
-import { pageLink } from './share.ts';
+import { invited, prepareCode, rememberSource, sendSource, shareLink } from './sources.ts';
 import { questionsVersion, randomId, store, type ActiveRound, type Kind, type RoundLog, type SavedRound } from './storage.ts';
 import { sendTimings } from './timings.ts';
 
@@ -23,8 +23,9 @@ function show(screen: () => void | (() => void)): void { leave(); leave = () => 
 
 const todays = () => store.rounds('daily').find((r) => r.day === utcDay(Date.now()));
 const message = (round: SavedRound): string =>
-  shareText(round, store.history('daily').filter((r) => r.day < round.day), pageLink(), [...(LOOK.share?.(round) ?? []), betterThan(round)].filter(Boolean));
+  shareText(round, store.history('daily').filter((r) => r.day < round.day), shareLink(), [...(LOOK.share?.(round) ?? []), betterThan(round)].filter(Boolean));
 
+rememberSource();
 let invite = invited(); // kept until any running round is finished
 const home = (): void => show(() => {
   if (invite) { const code = invite; invite = ''; return joinScreen(root, code, home); }
@@ -83,6 +84,8 @@ function resume(): boolean {
   else results(finish(active));
   return true;
 }
-addEventListener('hashchange', () => { invite = invited(); if (invite && !store.active()) home(); });
+addEventListener('hashchange', () => { rememberSource(); invite = invited(); if (invite && !store.active()) home(); });
 void sendTimings();
+void prepareCode();
+if (store.rounds('daily').length || store.active()) void sendSource();
 if (!resume()) home();

@@ -2,6 +2,7 @@
 // CHROME=/path/to/chrome uses an installed browser. FONT=/path/to/archivo.woff2 replaces the web font offline.
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 
@@ -242,15 +243,16 @@ await test('race: passing your best is marked', async () => {
 await test('sharing: a phone opens its share screen, a computer copies, and closing it is harmless', async () => {
   const today = played(1, 'daily', { day: '2026-12-30', score: 20, sections: [3, 4, 2, 3, 7, 1] });
   const spy = (outcome) => `;window.sent=[];navigator.share=(d)=>{sent.push(d);return ${outcome}};Object.defineProperty(navigator,'clipboard',{value:{writeText:async(t)=>{sent.push('copied '+t)}}});`;
-  const want = `${G.title} #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n${G.found}\nBeat me: ${url}`;
+  const code = (list) => JSON.parse(JSON.stringify(list).replace(/#from-[0-9a-f]{10}/, '#from-CODE'));
+  const want = `${G.title} #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n${G.found}\nBeat me: ${url}#from-CODE`;
   let page = await open(phone, { seed: seedWith(today) + spy('Promise.resolve()') });
   await shot(page, 'home-share'); await fits(page, 'home with share'); await page.tap('#share');
-  assert.deepEqual(await page.evaluate(() => sent), [{ text: want }]);
+  assert.deepEqual(code(await page.evaluate(() => sent)), [{ text: want }]);
   page = await open(phone, { seed: seedWith(today) + spy("Promise.reject(new DOMException('closed','AbortError'))") });
   await page.tap('#share'); assert.equal((await page.evaluate(() => sent)).length, 1, 'closing the share screen copies nothing');
   assert.equal(await page.textContent('#share'), 'Share');
   page = await open({ viewport: { width: 1280, height: 800 } }, { seed: seedWith(today) + spy('Promise.resolve()') });
-  await page.click('#share'); assert.deepEqual(await page.evaluate(() => sent), ['copied ' + want]);
+  await page.click('#share'); assert.deepEqual(code(await page.evaluate(() => sent)), ['copied ' + want]);
   assert.equal(await page.textContent('#share'), 'Copied'); await page.clock.runFor(2_000); assert.equal(await page.textContent('#share'), 'Share');
 });
 
@@ -369,7 +371,7 @@ await test('friends: create a group, invite, join by link, rank, and never trust
   assert.deepEqual(await you.locator('#panel button').allTextContents(), ['Everyone', 'Country', 'Friends', 'You', 'Pace']);
   await you.tap('#panel [data-tab="2"]'); await you.fill('#nick', '<img src=x onerror=alert(1)>'.slice(0, 16)); await you.fill('#club', 'Sunday'); await you.tap('.join .second');
   await you.waitForSelector('.league'); assert.equal(await you.locator('.league img').count(), 0); await you.tap('[data-invite]');
-  const link = (await you.evaluate(() => sent))[0].split('\n')[1]; assert.equal(link, `${url}#join-${code}`);
+  const link = (await you.evaluate(() => sent))[0].split('\n')[1]; assert.match(link, new RegExp(`^${url}#join-${code}-[0-9a-f]{10}$`));
   const friend = await device(30); await friend.goto('about:blank'); await friend.goto(link);
   await friend.fill('#nick', 'Tom'); await friend.tap('.main'); await friend.waitForSelector('.joining .league'); await friend.tap('.main');
   await friend.tap('#panel [data-tab="2"]'); await friend.waitForSelector('.league'); await friend.waitForTimeout(300);
@@ -390,6 +392,26 @@ await test('answers: every sum, wrong tries, and the one the clock beat, still t
   await page.clock.runFor(130_000);
   const check = async () => { await page.tap('#answers'); assert.deepEqual(await page.locator('.answer-list li > span:nth-child(2)').allTextContents(), met); assert.equal(await page.locator('.answer-list s').count(), 1); assert.match(await page.textContent('.answer-list li:last-child'), /Time$/); await fits(page, 'answers'); await shot(page, 'answers'); await page.tap('#back'); };
   await check(); assert.ok(await page.$('.home')); await page.reload(); await check(); assert.deepEqual(page.problems, []);
+});
+
+await test('share links: a new player is linked to whoever sent them, once, and only if they play', async () => {
+  const made = (page) => page.evaluate(() => JSON.parse(localStorage[KEY + '.code']));
+  const visit = async (hash, seed = '') => {
+    const page = await open(phone, { seed: `localStorage[KEY+'.testCounter']='true';${seed}` }); page.told = [];
+    await page.route(/supabase\.co/, (r) => { if (r.request().url().endsWith('/note_source')) page.told.push(r.request().postDataJSON()); return r.fulfill({ json: r.request().url().endsWith('/note_source') ? true : [], headers: { 'access-control-allow-origin': '*' } }); });
+    await page.goto('about:blank'); await page.goto(url + hash); await page.waitForTimeout(200); return page;
+  };
+  const play = async (page) => { await page.tap('#go'); await page.clock.runFor(2_200); await page.waitForTimeout(200); };
+  const sharer = await visit(''), code = await made(sharer), id = await sharer.evaluate(() => JSON.parse(localStorage[KEY + '.player']));
+  assert.equal(code, createHash('sha256').update(id).digest('hex').slice(0, 10), 'the same code the database makes');
+  await sharer.goto('about:blank'); await sharer.goto(`${url}#from-${code}`); await play(sharer); assert.equal(sharer.told.length, 0, 'your own link is not a new player');
+  const friend = await visit(`#from-${code}`); assert.ok(await friend.$('.home')); assert.equal(friend.told.length, 0, 'opening it is not enough');
+  await friend.goto('about:blank'); await friend.goto(`${url}#from-0123456789`); await play(friend);
+  assert.deepEqual(friend.told.map((t) => [t.p_game, t.p_code]), [[GAME === 'numbat' ? 'numbat' : '120', code]], 'the first link counts');
+  await friend.reload(); await friend.waitForTimeout(200); assert.equal(friend.told.length, 1, 'told once');
+  const regular = await visit(`#from-${code}`, seedWith(played(3))); await play(regular); assert.equal(regular.told.length, 0, 'someone who already plays is not new');
+  const group = await visit(`#join-abcdef012345-${code}`); await group.tap('.main'); await play(group); assert.deepEqual(group.told.map((t) => t.p_code), [code], 'group invites count too');
+  for (const p of [sharer, friend, regular, group]) assert.deepEqual(p.problems.filter((m) => !/localStorage/.test(m)), []);
 });
 
 await test('timings: every sum of a daily round is sent once, without the player, and waits when there is no connection', async () => {

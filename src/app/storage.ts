@@ -68,6 +68,11 @@ export const store = {
   /** Answer times waiting to be sent. */
   unsent: () => read<Timings[]>(`${EDITION.store}.unsent`, []),
   setUnsent: (t: Timings[]) => write(`${EDITION.store}.unsent`, t),
+  /** This player's code for share links, and whose link they came through. */
+  code: () => read(`${EDITION.store}.code`, ''),
+  setCode: (code: string) => write(`${EDITION.store}.code`, code),
+  source: () => read<{ code: string; sent: boolean } | null>(`${EDITION.store}.source`, null),
+  setSource: (s: { code: string; sent: boolean }) => write(`${EDITION.store}.source`, s),
   testCounter: () => read(`${EDITION.store}.testCounter`, false),
   autoClear: () => read(`${EDITION.store}.autoClear`, true),
   setAutoClear: (on: boolean) => write(`${EDITION.store}.autoClear`, on),

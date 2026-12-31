@@ -34,6 +34,9 @@ The Supabase project "numbat" holds one row per player per day in `daily_scores_
 ## Answer times
 After a daily round the page sends how long each sum took to `submit_timings()`, which fills `round_timings`: game, day, question version, keyboard or touch, and per sum the operation, both numbers, milliseconds, wrong tries and whether it was solved. No player ID. The random row ID is new each round and only stops a resend being stored twice. With very few players a round could still be matched to a score by its day and total. Practice is never sent. Without a connection, up to 7 rounds wait on the device. SQL: `database/003_round_timings.sql`. Its purpose is to replace the assumed `difficulty()` with measured times.
 
+## Who brought whom
+Share links end in `#from-<code>`, group invites in `#join-<group>-<code>`. The code is the first 10 characters of the SHA-256 of the sharer's player ID, made on the device (`src/app/sources.ts`) and in the database (`share_code()`), so it needs no lookup table and cannot be turned back into the ID. A device that has never played remembers the first link it came through and sends it to `note_source()` when it starts its first daily round. Links opened in one browser and played in another are lost. SQL: `database/004_share_links.sql`.
+
 ## Names shared between the two games
 Both pages sit at iturbe771-ai.github.io, so browsers let them see the same saved data. `src/games/<game>/game.ts` gives each its own names for saved data, daily questions and the counter. Do not change them after launch: players would lose their history.
 

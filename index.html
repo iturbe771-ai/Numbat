@@ -695,6 +695,11 @@ html:has(.moon){background:#111B23}
     /** Answer times waiting to be sent. */
     unsent: () => read(`${EDITION.store}.unsent`, []),
     setUnsent: (t) => write(`${EDITION.store}.unsent`, t),
+    /** This player's code for share links, and whose link they came through. */
+    code: () => read(`${EDITION.store}.code`, ""),
+    setCode: (code) => write(`${EDITION.store}.code`, code),
+    source: () => read(`${EDITION.store}.source`, null),
+    setSource: (s) => write(`${EDITION.store}.source`, s),
     testCounter: () => read(`${EDITION.store}.testCounter`, false),
     autoClear: () => read(`${EDITION.store}.autoClear`, true),
     setAutoClear: (on) => write(`${EDITION.store}.autoClear`, on),
@@ -822,11 +827,29 @@ html:has(.moon){background:#111B23}
       button.after(box);
     }
   }
-  var pageLink = () => location.origin + location.pathname;
   var onShare = (button, text) => button?.addEventListener("click", () => {
     void send(button, text());
     note("share");
   });
+
+  // src/app/sources.ts
+  async function prepareCode() {
+    if (store.code() || !crypto.subtle) return;
+    const hash2 = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(store.player()));
+    store.setCode([...new Uint8Array(hash2)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 10));
+  }
+  var page = () => location.origin + location.pathname;
+  var shareLink = () => page() + (store.code() ? `#from-${store.code()}` : "");
+  var inviteLink = (group) => `${page()}#join-${group}${store.code() ? `-${store.code()}` : ""}`;
+  var invited = () => /^#join-([0-9a-f]{12})(?:-[0-9a-f]{10})?$/.exec(location.hash)?.[1] ?? "";
+  function rememberSource() {
+    const code = /^#(?:from|join-[0-9a-f]{12})-([0-9a-f]{10})$/.exec(location.hash)?.[1];
+    if (code && code !== store.code() && !store.source() && !store.rounds("daily").length && !store.active()) store.setSource({ code, sent: false });
+  }
+  async function sendSource() {
+    const source = store.source();
+    if (source && !source.sent && await ask("note_source", { p_game: EDITION.id, p_player: store.player(), p_code: source.code })) store.setSource({ ...source, sent: true });
+  }
 
   // src/app/ui.ts
   var plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`;
@@ -906,7 +929,7 @@ html:has(.moon){background:#111B23}
       box.querySelectorAll("[data-invite]").forEach((b) => b.addEventListener("click", () => {
         const c = clubs[+b.dataset.invite];
         void send(b, `Join ${c.name} on ${EDITION.title}
-${pageLink()}#join-${c.code}`);
+${inviteLink(c.code)}`);
         note("invite");
       }));
       box.querySelectorAll("[data-leave]").forEach((b) => b.addEventListener("click", async () => {
@@ -928,7 +951,6 @@ ${pageLink()}#join-${c.code}`);
       if (box.isConnected && JSON.stringify(clubsNow()) !== seen && !adding && !box.contains(document.activeElement)) draw2();
     });
   }
-  var invited = () => /^#join-([0-9a-f]{12})$/.exec(location.hash)?.[1] ?? "";
   function joinScreen(root2, code, done) {
     history.replaceState(null, "", location.pathname);
     root2.innerHTML = `<main class="intro joining"><header>${EDITION.brand}</header><p class="note" role="status">One moment</p></main>`;
@@ -2075,7 +2097,10 @@ ${pageLink()}#join-${c.code}`);
         game = createGame(questions, round.autoClear);
       }
       store.setActive(round);
-      if (round.kind === "daily") note("start");
+      if (round.kind === "daily") {
+        note("start");
+        void sendSource();
+      }
       return true;
     }
     function begin() {
@@ -2251,7 +2276,8 @@ ${pageLink()}#join-${c.code}`);
     });
   }
   var todays = () => store.rounds("daily").find((r) => r.day === utcDay(Date.now()));
-  var message = (round) => shareText(round, store.history("daily").filter((r) => r.day < round.day), pageLink(), [...LOOK.share?.(round) ?? [], betterThan(round)].filter(Boolean));
+  var message = (round) => shareText(round, store.history("daily").filter((r) => r.day < round.day), shareLink(), [...LOOK.share?.(round) ?? [], betterThan(round)].filter(Boolean));
+  rememberSource();
   var invite = invited();
   var home = () => show(() => {
     if (invite) {
@@ -2325,10 +2351,13 @@ ${pageLink()}#join-${c.code}`);
     return true;
   }
   addEventListener("hashchange", () => {
+    rememberSource();
     invite = invited();
     if (invite && !store.active()) home();
   });
   void sendTimings();
+  void prepareCode();
+  if (store.rounds("daily").length || store.active()) void sendSource();
   if (!resume()) home();
 })();
 </script>

@@ -1,0 +1,4 @@
+-- Applied to the Supabase project "numbat" on 31 December 2026 as the migration share_links. Used by both games.
+-- The full SQL is in that project under Database > Migrations.
+-- player_sources (game, player, code, day): the share code a new player first came through. share_code(player) makes a sharer's code.
+-- Closed to the page except through note_source(), which refuses your own link and anyone who already played.

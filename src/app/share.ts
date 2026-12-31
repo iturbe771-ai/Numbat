@@ -20,5 +20,4 @@ export async function send(button: HTMLElement, text: string): Promise<void> {
     button.after(box);
   }
 }
-export const pageLink = (): string => location.origin + location.pathname;
 export const onShare = (button: HTMLElement | null, text: () => string): void => button?.addEventListener('click', () => { void send(button, text()); note('share'); });
