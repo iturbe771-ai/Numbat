@@ -4,6 +4,8 @@ import { dayStreak, longestDayStreak, msToNextRound, roundNumber, utcDay, weekda
 import { createGame, pressClear, pressDelete, pressDigit, replay, ROUND_MS, type Entry, type Game } from '../src/engine/game.ts';
 import { createRound, GROUP_SIZE, HARD_ABOVE, isHard, levelAt, OPERATIONS, orderForPlayer, QUESTIONS_VERSION, questionText, ROUND_QUESTIONS, RULES_VERSION, type Question } from '../src/engine/questions.ts';
 import { median, secondsByOperation, slowest, summarise, usualBy, verify } from '../src/engine/result.ts';
+import { EDITION } from '#game';
+import { attempts } from '../src/engine/attempts.ts';
 import { between, createRandom } from '../src/engine/random.ts';
 import { improvement, movingAverage, standing, usualRange } from '../src/engine/stats.ts';
 import { shareText } from '../src/engine/share.ts';
@@ -122,6 +124,13 @@ test('usual pace grows through the round and ends on the average score', () => {
   assert.equal(usualBy(0, rounds), 0); assert.equal(usualBy(10_000, rounds), 4);
   assert.equal(usualBy(20_000, rounds), 8); assert.equal(usualBy(ROUND_MS, rounds), 43);
   assert.equal(usualBy(5_000, []), 0);
+});
+test('attempts: every sum in order, its own time and wrong tries, and the one the clock beat', () => {
+  const qs = createRound('daily:test-1'), [a, b, c] = qs as [Question, Question, Question];
+  const met = attempts(qs, [{ at: 1_000, value: a.answer }, { at: 2_000, value: b.answer + 1 }, { at: 4_500, value: b.answer }, { at: 9_000, value: c.answer + 1 }]);
+  assert.deepEqual(met.map(({ took, wrong, solved }) => [took, wrong.length, solved]), [[1_000, 0, true], [3_500, 1, true], [115_500, 1, false]]);
+  assert.deepEqual(met.map((m) => m.question), [a, b, c]);
+  assert.equal(attempts(qs, qs.map((q, i) => ({ at: i, value: q.answer }))).length, qs.length, 'no extra row when the questions run out');
 });
 test('day streaks survive until a day is missed', () => {
   const days = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31'];
@@ -305,10 +314,10 @@ test('days turn over at midnight UTC', () => {
 });
 test('a shared result says only what is true, in few lines', () => {
   const day = (i: number) => utcDay(Date.UTC(2026, 11, 30 + i)), first = { day: day(0), score: 20, sections: [3, 4, 2, 3, 7, 1] };
-  assert.equal(shareText(first, [], 'https://x/'), 'Numbat #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n\nBeat me: https://x/');
+  assert.equal(shareText(first, [], 'https://x/'), EDITION.title + ' #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n\nBeat me: https://x/');
   const week = Array.from({ length: 7 }, (_, i) => ({ day: day(i), score: 20 + (i % 2), sections: [4, 4, 3, 4, 4, 1] }));
   assert.equal(shareText({ day: day(7), score: 26, sections: [6, 5, 3, 4, 7, 1] }, week, 'https://x/', ['Better than 70% of players']),
-    'Numbat #8\n26 correct in 120 seconds\n🟩🟨🟨🟨🟩🟨\nBetter than 70% of players\n\nBeat me: https://x/');
+    EDITION.title + ' #8\n26 correct in 120 seconds\n🟩🟨🟨🟨🟩🟨\nBetter than 70% of players\n\nBeat me: https://x/');
   const low = shareText({ day: day(7), score: 12, sections: [2, 2, 2, 2, 2, 2] }, week, 'https://x/');
   assert.doesNotMatch(low, /average/); assert.match(low, /⬜⬜🟨⬜⬜🟨/);
 });

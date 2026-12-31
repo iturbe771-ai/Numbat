@@ -3,16 +3,15 @@ import { QUESTIONS_VERSION } from '../engine/questions.ts';
 import { mean } from '../engine/result.ts';
 import { historyChart } from './chart.ts';
 import { betterThan, count } from './everyone.ts';
-import { brand } from './brand.ts';
+import { EDITION } from '#game';
 import { clubsNow } from './friends.ts';
-import { onShare, pageLink } from './share.ts';
-import { shareText } from '../engine/share.ts';
+import { onShare } from './share.ts';
 import { dayTabs, wireDayTabs } from './daytabs.ts';
 import { el, stripHtml } from './dom.ts';
 import { questionsVersion, store, type Kind, type RoundLog, type SavedRound } from './storage.ts';
 import { countdown, facts, focusMain } from './ui.ts';
 
-export interface HomeActions { start(kind: Kind): void; progress(): void; answers(log: RoundLog): void }
+export interface HomeActions { start(kind: Kind): void; progress(): void; answers(log: RoundLog): void; message(round: SavedRound): string }
 
 const setting = (id: string, name: string, on: boolean, whenOn: string, whenOff: string): string =>
   `<label class="switch"><span><b>${name}</b><small class="on">${whenOn}</small><small class="off">${whenOff}</small></span><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span class="state" aria-hidden="true"><i class="on">On</i><i class="off">Off</i></span></label>`;
@@ -23,17 +22,17 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
   const isNew = !scores.length, kept = store.log(), log = today && kept?.day === today.day && questionsVersion(kept) === QUESTIONS_VERSION ? kept : null;
   root.innerHTML = `
   <main class="home">
-    <header>${brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ''}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
+    <header>${EDITION.brand}<span>${streak > 1 ? `<b class="streak">${streak} days running</b>` : ''}<button class="icon" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></header>
     <p class="round">${WEEKDAYS[weekdayOf(utcDay(now))]}. Round ${roundNumber(now)}</p>
     <h1>${today ? today.score : '120'}</h1>
-    <p class="lead">${today ? 'today' : 'seconds. Max sums'}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ''}
+    <p class="lead">${today ? 'today' : EDITION.lead}</p>${today ? `<p class="note" id="better">${betterThan(today)}</p>` : ''}
     ${stripHtml(new Array(120).fill(0), 'One mark for each of the 120 seconds')}
     ${today
       ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="go">Progress</button><button class="second" id="practice">Practice</button>' + (log ? '<button class="second" id="answers">Answers</button>' : '') + '</div>'
       : '<button class="main" id="go">Play today</button><button class="second" id="practice">Practice</button>'}
     <p class="note">${today ? `Round ${roundNumber(now) + 1} in ${countdown(msToNextRound(now))}` : isNew ? 'Free. No sign-up' : '1 go a day. Harder each day to Sunday'}</p>
     ${today ? dayTabs(today, daily) : isNew ? '' : `<section class="recent"><h2>Daily rounds</h2>${scores.length > 1 ? historyChart(daily, { show: 30, height: 150, byDate: true }) : ''}${facts([[scores.length < 30 ? 'Average so far' : '30-game average', mean(scores.slice(-30)).toFixed(1)], ['Best', Math.max(...scores)], ['Played', scores.length]])}<button class="link" id="progress">Progress</button></section>`}
-    <p class="note foot">History on this device. ${clubsNow().length ? 'Friends see your name and scores' : 'Score sent anonymously'}</p>
+    <p class="note foot">History on this device. ${clubsNow().length ? 'Friends see your name and scores. Answer times sent anonymously' : 'Score and answer times sent anonymously'}</p>
     <dialog id="sheet" aria-labelledby="sheet-title"><form method="dialog">
       <h2 id="sheet-title">Settings</h2>
       ${setting('clear', 'Clear wrong answers', store.autoClear(), 'Flash red, vanish', 'Stay red until deleted')}
@@ -45,9 +44,10 @@ export function homeScreen(root: HTMLElement, today: SavedRound | undefined, go:
   const on = (id: string, run: () => void) => root.querySelector(id)?.addEventListener('click', run);
   on('#go', () => (today ? go.progress() : go.start('daily')));
   if (today) {
-    onShare(root.querySelector('#share'), () => shareText(today, daily.filter((r) => r.day < today.day), pageLink(), [betterThan(today)].filter(Boolean)));
-    const better = el(root, '#better'), counted = count(today), redraw = wireDayTabs(root, today, daily, counted);
-    void counted.then(() => { better.textContent = betterThan(today); redraw(); });
+    onShare(root.querySelector('#share'), () => go.message(today));
+    const better = el(root, '#better'), counted = count(today);
+    wireDayTabs(root, today, daily, counted);
+    void counted.then(() => { better.textContent = betterThan(today); });
   }
   if (log) on('#answers', () => go.answers(log));
   on('#practice', () => go.start('practice'));

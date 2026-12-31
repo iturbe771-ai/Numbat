@@ -1,6 +1,6 @@
 // The bush by moonlight: drawing, torch and the walk after a round.
 import { ART } from './animals.gen.ts';
-import { ROUND_MS } from '../engine/game.ts';
+import { ROUND_MS } from '../../engine/game.ts';
 const SECONDS = ROUND_MS / 1000;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const scaled = (per120: number) => Math.round(per120 * SECONDS / 120);

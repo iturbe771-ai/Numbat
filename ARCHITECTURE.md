@@ -3,13 +3,16 @@
 | Folder | Job | Knows about the screen? |
 |---|---|---|
 | `src/engine` | Questions, rules, scoring, checking, statistics | No |
-| `src/app` | Screens, input, saving on the device | Yes |
+| `src/app` | Screens, input, saving on the device. Shared by both games | Yes |
+| `src/games/<game>` | `game.ts` name and storage names, `look.ts` what it adds to the shared screens, `look.css`, page head, icon | Yes |
 | `tests` | Engine tests and a robot that plays the page | |
 
-Plain TypeScript, no runtime dependencies, one page of about 145 KB, 40 KB of it animal drawings.
+Plain TypeScript, no runtime dependencies. One page per game: Numbat about 166 KB, 40 KB of it animal drawings, The 120 about 83 KB.
+
+Shared code imports `#game` and `#look`. `imports` in package.json points them at Numbat, or at The 120 when built or tested with the condition `the120`. A change in `src/engine` or `src/app` reaches both games.
 
 ## The bush
-`src/app/bush.ts` draws the scene on a canvas and runs the torch and the walk. `animals.gen.ts` holds the drawings. During play the bush is one still picture, so it cannot slow typing. The walk starts with the score and buttons already on screen, and players who ask their device for less motion see the animal at once.
+`src/games/numbat/bush.ts` draws the scene on a canvas and runs the torch and the walk. `animals.gen.ts` holds the drawings. During play the bush is one still picture, so it cannot slow typing. The walk starts with the score and buttons already on screen, and players who ask their device for less motion see the animal at once.
 
 ## Two version numbers
 - `QUESTIONS_VERSION` is part of every seed. Changing it changes the questions.
@@ -28,8 +31,11 @@ The Supabase project "numbat" holds one row per player per day in `daily_scores_
 
 **It trusts whatever score it is sent.** Anyone technical could add fake ones. Clear the table before public launch. Stage 2 replaces it with checked rounds. Supabase pauses a free project after a week without use.
 
-## Names shared with Daily120
-Both pages sit at iturbe771-ai.github.io, so browsers let them see the same saved data. `src/edition.ts` gives this one its own names for saved data, daily questions and the counter. Do not change them after launch: players would lose their history.
+## Answer times
+After a daily round the page sends how long each sum took to `submit_timings()`, which fills `round_timings`: game, day, question version, keyboard or touch, and per sum the operation, both numbers, milliseconds, wrong tries and whether it was solved. No player ID. The random row ID is new each round and only stops a resend being stored twice. With very few players a round could still be matched to a score by its day and total. Practice is never sent. Without a connection, up to 7 rounds wait on the device. SQL: `database/003_round_timings.sql`. Its purpose is to replace the assumed `difficulty()` with measured times.
+
+## Names shared between the two games
+Both pages sit at iturbe771-ai.github.io, so browsers let them see the same saved data. `src/games/<game>/game.ts` gives each its own names for saved data, daily questions and the counter. Do not change them after launch: players would lose their history.
 
 ## Not acceptable for ranked play yet
 - The daily seed comes from the date inside the page, so future rounds can be worked out. The server must hold a secret seed.

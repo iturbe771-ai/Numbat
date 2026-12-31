@@ -1,5 +1,6 @@
-import { EDITION } from '../edition.ts';
+import { EDITION } from '#game';
 import type { Entry } from '../engine/game.ts';
+import type { Timings } from './timings.ts';
 import { COMPARABLE_QUESTIONS, COMPARABLE_RULES } from '../engine/questions.ts';
 
 export type Kind = 'daily' | 'practice';
@@ -64,6 +65,9 @@ export const store = {
   setCountry: (code: string) => write(`${EDITION.store}.country`, code),
   log: () => read<RoundLog | null>(`${EDITION.store}.log`, null),
   setLog: (log: RoundLog) => write(`${EDITION.store}.log`, log),
+  /** Answer times waiting to be sent. */
+  unsent: () => read<Timings[]>(`${EDITION.store}.unsent`, []),
+  setUnsent: (t: Timings[]) => write(`${EDITION.store}.unsent`, t),
   testCounter: () => read(`${EDITION.store}.testCounter`, false),
   autoClear: () => read(`${EDITION.store}.autoClear`, true),
   setAutoClear: (on: boolean) => write(`${EDITION.store}.autoClear`, on),

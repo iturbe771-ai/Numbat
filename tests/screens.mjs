@@ -6,7 +6,10 @@ import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 
 await mkdir('test-output', { recursive: true });
-const html = await readFile('dist/index.html');
+// GAME=the120 plays The 120. Everything but the walk is the same test for both games.
+const GAMES = { numbat: { store: 'numbat', title: 'Numbat', found: '🔦 Spotted a wombat\n', facts: ['41', '1', '1'] }, the120: { store: 'd120', title: 'The 120', found: '', facts: ['41', '41', '1'] } };
+const GAME = process.env.GAME ?? 'numbat', G = GAMES[GAME];
+const html = await readFile(`dist/${GAME}.html`);
 const server = createServer((_, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); }).listen(0);
 const url = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
@@ -24,15 +27,15 @@ async function open(options, { fake = true, seed } = {}) {
     return r.fulfill({ contentType: 'text/css', body: '@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url(https://fonts.gstatic.com/a.woff2)}' });
   });
   if (fake) { await page.clock.install({ time: NOON }); }
-  if (seed) await page.addInitScript(seed);
+  await page.addInitScript(`window.KEY='${G.store}';${seed ?? ''}`);
   await page.goto(url);
   return page;
 }
 const answer = async (page) => String(Function(`return ${(await page.textContent('#sum')).replaceAll('−', '-').replaceAll('×', '*').replaceAll('÷', '/')}`)());
 const tap = async (page, text) => { for (const c of text) await page.tap(`[data-key="${c}"]`); };
-const EXPLAINED = "localStorage['numbat.raceExplained']='true';";
+const EXPLAINED = "localStorage[KEY+'.raceExplained']='true';";
 const played = (n, kind = 'daily', extra = {}) => Array.from({ length: n }, (_, i) => ({ kind, day: new Date(Date.UTC(2026, 11, 30 - n + i)).toISOString().slice(0, 10), finishedAt: 1, score: 40 + (i % 9), misses: 1, longestRun: 9, sections: [7, 7, 7, 7, 7, 7], autoClear: true, input: 'touch', rules: 1, ...extra }));
-const seedWith = (daily, practice = []) => `${EXPLAINED}if(!localStorage['numbat.daily']){localStorage['numbat.daily']=${JSON.stringify(JSON.stringify(daily))};localStorage['numbat.practice']=${JSON.stringify(JSON.stringify(practice))}}`;
+const seedWith = (daily, practice = []) => `${EXPLAINED}if(!localStorage[KEY+'.daily']){localStorage[KEY+'.daily']=${JSON.stringify(JSON.stringify(daily))};localStorage[KEY+'.practice']=${JSON.stringify(JSON.stringify(practice))}}`;
 const fits = async (page, name) => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${name} is wider than the screen`);
 const shot = (page, name) => page.screenshot({ path: `test-output/${name}.png` });
 // ONLY=word runs just the tests with that word in their name.
@@ -55,7 +58,7 @@ await test('phone: a whole daily round with the number pad', async () => {
   assert.equal(await page.textContent('.result h1'), '46');
   assert.match(await page.textContent('.result header'), /Round 1/);
   await page.tap('#panel [data-tab="4"]');
-  assert.deepEqual(await page.locator('.result .facts dd').allTextContents(), ['41', '1', '1'], 'longest run, wrong, days running');
+  assert.deepEqual(await page.locator('.facts dd:visible').allTextContents(), G.facts, 'longest run, then best run or wrong');
   await fits(page, 'result'); await page.screenshot({ path: 'test-output/phone-result.png', fullPage: true });
   assert.equal(await page.textContent('.result .main'), 'Share', 'sharing is the main action after a daily round');
   await page.tap('#home');
@@ -115,7 +118,7 @@ await test('computer: keyboard, wrong answers, quitting, saved setting', async (
 
 await test('results: the reveal, and comparison with your usual pace', async () => {
   const past = Array.from({ length: 8 }, (_, i) => ({ kind: 'practice', day: '2026-12-29', finishedAt: 1, score: 40 + i, misses: 1, sections: [8, 7, 7, 7, 7, 7], autoClear: true, input: 'touch', rules: 1 }));
-  const page = await open(phone, { seed: `if(!localStorage['numbat.practice'])localStorage['numbat.practice']=${JSON.stringify(JSON.stringify(past))};${EXPLAINED}` });
+  const page = await open(phone, { seed: `if(!localStorage[KEY+'.practice'])localStorage[KEY+'.practice']=${JSON.stringify(JSON.stringify(past))};${EXPLAINED}` });
   await shot(page, 'phone-home-history');
   await page.tap('#practice'); await page.clock.runFor(2_200);
   let i = 0;
@@ -137,7 +140,7 @@ await test('results: the reveal, and comparison with your usual pace', async () 
 for (const [name, width, height] of [['iPhone in Safari', 390, 670], ['small', 320, 568], ['sideways', 844, 390], ['tablet', 820, 1180]])
   await test(`${name} touch screen: everything needed is on screen`, async () => {
     const page = await open({ ...phone, viewport: { width, height } });
-    await page.evaluate((r) => { localStorage['numbat.practice'] = r; localStorage['numbat.raceExplained'] = 'true'; }, JSON.stringify([{ kind: 'practice', day: '2026-12-29', score: 47, misses: 1, sections: [8, 8, 8, 8, 8, 7], rules: 1 }])); await page.reload();
+    await page.evaluate((r) => { localStorage[KEY+'.practice'] = r; localStorage[KEY+'.raceExplained'] = 'true'; }, JSON.stringify([{ kind: 'practice', day: '2026-12-29', score: 47, misses: 1, sections: [8, 8, 8, 8, 8, 7], rules: 1 }])); await page.reload();
     await fits(page, name); await page.tap('#practice'); await page.clock.runFor(2_200);
     await page.evaluate(() => { document.querySelector('#sum').textContent = '1200 ÷ 12'; document.querySelector('#typed').textContent = '1188'; document.querySelector('#run').textContent = '12 in a row'; });
     for (const s of ['#sum', '#answer', '#run', '#gap', '#left', '#score', '[data-key="1"]', '[data-key="Delete"]']) {
@@ -155,7 +158,7 @@ await test('race: explained once, daily never races practice, and it can be hidd
   const page = await open(phone, { seed: seedWith([], played(9, 'practice')).replace(EXPLAINED, '') });
   await page.tap('#go'); await page.clock.runFor(2_200);
   assert.equal(await page.$('.race'), null, 'no daily history, so no race, whatever practice holds');
-  await page.evaluate(() => localStorage.removeItem('numbat.active')); await page.reload();
+  await page.evaluate(() => localStorage.removeItem(KEY+'.active')); await page.reload();
   await page.tap('#practice');
   assert.match(await page.textContent('.intro'), /Your average/); await shot(page, 'race-intro');
   await page.tap('#ready'); await page.clock.runFor(2_200);
@@ -192,7 +195,7 @@ const at = async (time, seed) => { const page = await open(phone, { fake: false,
 await test('midnight: the round belongs to the day question 1 appears', async () => {
   const page = await at('2026-12-30T23:59:59Z');
   await page.tap('#go'); await page.clock.runFor(2_200);
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage['numbat.active']).day), '2026-12-31');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage[KEY+'.active']).day), '2026-12-31');
   const first = await page.textContent('#sum'); await page.reload(); await page.clock.runFor(500);
   assert.equal(await page.textContent('#sum'), first, 'the same questions after a reload');
   await page.clock.runFor(125_000);
@@ -213,13 +216,13 @@ await test('midnight: a home page left open moves on to the new round', async ()
 });
 await test('versions: a round from other questions is void, and its scores are not pooled', async () => {
   const other = { kind: 'daily', day: '2026-12-30', seed: 'daily:2026-12-30', startedAt: +NOON - 5_000, entries: [], autoClear: true, keys: 0, taps: 0, rules: 2, questions: 99 };
-  const page = await open(phone, { seed: seedWith([...played(3), ...played(1, 'daily', { score: 99, questions: 99 })]) + `if(!sessionStorage.x){sessionStorage.x=1;localStorage['numbat.active']=${JSON.stringify(JSON.stringify(other))}}` });
+  const page = await open(phone, { seed: seedWith([...played(3), ...played(1, 'daily', { score: 99, questions: 99 })]) + `if(!sessionStorage.x){sessionStorage.x=1;localStorage[KEY+'.active']=${JSON.stringify(JSON.stringify(other))}}` });
   assert.match(await page.textContent('#go'), /today/, 'our change does not cost the player the day');
   assert.doesNotMatch(await page.textContent('.recent'), /99/);
   await page.tap('#go'); await page.clock.runFor(2_200);
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage['numbat.active']).questions), 2);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage[KEY+'.active']).questions), 2);
   await page.clock.runFor(125_000);
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage['numbat.daily']).at(-1).questions), 2);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage[KEY+'.daily']).at(-1).questions), 2);
 });
 await test('two tabs: the second picks up the running round instead of starting another', async () => {
   const page = await open(phone);
@@ -239,7 +242,7 @@ await test('race: passing your best is marked', async () => {
 await test('sharing: a phone opens its share screen, a computer copies, and closing it is harmless', async () => {
   const today = played(1, 'daily', { day: '2026-12-30', score: 20, sections: [3, 4, 2, 3, 7, 1] });
   const spy = (outcome) => `;window.sent=[];navigator.share=(d)=>{sent.push(d);return ${outcome}};Object.defineProperty(navigator,'clipboard',{value:{writeText:async(t)=>{sent.push('copied '+t)}}});`;
-  const want = `Numbat #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n🔦 Spotted a wombat\n\nBeat me: ${url}`;
+  const want = `${G.title} #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n${G.found}\nBeat me: ${url}`;
   let page = await open(phone, { seed: seedWith(today) + spy('Promise.resolve()') });
   await shot(page, 'home-share'); await fits(page, 'home with share'); await page.tap('#share');
   assert.deepEqual(await page.evaluate(() => sent), [{ text: want }]);
@@ -255,7 +258,7 @@ await test('counter: sends one score, shows and shares the percentage, and copes
   const today = played(1, 'daily', { day: '2026-12-30', score: 20, sections: [3, 4, 2, 3, 7, 1] });
   const spy = ";window.sent=[];navigator.share=async(d)=>{sent.push(d.text)};";
   const visit = async (reply, live = true) => {
-    const page = await open(phone, { seed: seedWith(today) + spy + (live ? "localStorage['numbat.testCounter']='true';" : '') });
+    const page = await open(phone, { seed: seedWith(today) + spy + (live ? "localStorage[KEY+'.testCounter']='true';" : '') });
     page.asked = [];
     await page.route(/supabase\.co/, (r) => { if (!r.request().url().includes('submit_score')) return r.fulfill({ json: [], headers: { 'access-control-allow-origin': '*' } }); page.asked.push(r.request().postDataJSON()); return reply ? r.fulfill({ json: reply, headers: { 'access-control-allow-origin': '*' } }) : r.abort(); });
     page.asked.length = 0; await page.reload(); await page.waitForTimeout(400); return page;
@@ -263,7 +266,7 @@ await test('counter: sends one score, shows and shares the percentage, and copes
   let page = await visit([[12, 3], [20, 1], [31, 1]]);
   assert.equal(page.asked.length, 1); assert.deepEqual([page.asked[0].p_day, page.asked[0].p_score], ['2026-12-30', 20]); assert.match(page.asked[0].p_player, /^[0-9a-f]{32}$/);
   assert.equal(await page.textContent('#better'), 'Better than 60% of players'); await shot(page, 'home-better'); await fits(page, 'home with percentage');
-  await page.tap('#share'); assert.match((await page.evaluate(() => sent))[0], /🟨🟨🟨🟨🟩⬜\n🔦 Spotted a wombat\nBetter than 60% of players\n\nBeat me/);
+  await page.tap('#share'); assert.match((await page.evaluate(() => sent))[0], new RegExp(`🟨🟨🟨🟨🟩⬜\n${G.found}Better than 60% of players\n\nBeat me`));
   for (const reply of [[[20, 1]], [[20, 1], [40, 5]], null, { odd: true }, [['20', 1]]]) {
     page = await visit(reply); assert.equal(await page.textContent('#better'), '');
     await page.tap('#share'); assert.doesNotMatch((await page.evaluate(() => sent))[0], /Better|NaN|undefined/); assert.deepEqual(page.problems, []);
@@ -272,7 +275,7 @@ await test('counter: sends one score, shows and shares the percentage, and copes
 });
 await test('counter: the chart shows real results however few', async () => {
   for (const [reply, chart] of [[[[10, 40], [20, 9], [1, 1]], true], [[[10, 1], [20, 1]], true]]) {
-    const page = await open(phone, { seed: "localStorage['numbat.testCounter']='true'" });
+    const page = await open(phone, { seed: "localStorage[KEY+'.testCounter']='true'" });
     await page.route(/supabase\.co/, (r) => r.fulfill({ json: reply, headers: { 'access-control-allow-origin': '*' } }));
     await page.tap('#go'); await page.clock.runFor(2_200); for (let i = 0; i < 12; i++) await tap(page, await answer(page));
     await page.clock.runFor(125_000); await page.waitForTimeout(300);
@@ -330,7 +333,7 @@ await test('progress: ranked and practice stay apart, with averages only when ea
   await page.tap('#back'); assert.ok(await page.$('.home'));
 });
 
-await test('walk: only the eyes show until the torch settles, every animal is found, and nothing waits for it', async () => {
+if (GAME === 'numbat') await test('walk: only the eyes show until the torch settles, every animal is found, and nothing waits for it', async () => {
   const shown = [];
   for (const score of [0, 20, 30, 40, 50, 65, 85]) {
     const page = await open(phone);
@@ -358,7 +361,7 @@ await test('friends: create a group, invite, join by link, rank, and never trust
     return null;
   };
   const device = async (score) => {
-    const page = await open(phone, { seed: `${seedWith(score ? played(1, 'daily', { day: '2026-12-30', score }) : [])};localStorage['numbat.testCounter']='true';window.sent=[];navigator.share=async(d)=>{sent.push(d.text)}` });
+    const page = await open(phone, { seed: `${seedWith(score ? played(1, 'daily', { day: '2026-12-30', score }) : [])};localStorage[KEY+'.testCounter']='true';window.sent=[];navigator.share=async(d)=>{sent.push(d.text)}` });
     await page.route(/supabase\.co/, (r) => r.fulfill({ json: reply(r.request().url().split('/').at(-1), r.request().postDataJSON()), headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }));
     await page.reload(); return page;
   };
@@ -389,14 +392,40 @@ await test('answers: every sum, wrong tries, and the one the clock beat, still t
   await check(); assert.ok(await page.$('.home')); await page.reload(); await check(); assert.deepEqual(page.problems, []);
 });
 
+await test('timings: every sum of a daily round is sent once, without the player, and waits when there is no connection', async () => {
+  const page = await open(phone, { seed: "localStorage[KEY+'.testCounter']='true'" }), sent = []; let online = false;
+  await page.route(/supabase\.co/, (r) => {
+    if (!r.request().url().endsWith('/submit_timings')) return r.fulfill({ json: [], headers: { 'access-control-allow-origin': '*' } });
+    if (!online) return r.abort();
+    sent.push(r.request().postDataJSON()); return r.fulfill({ json: true, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.tap('#practice'); await page.clock.runFor(2_200); await tap(page, await answer(page)); await page.tap('#quit');
+  await page.tap('#go'); await page.clock.runFor(2_200); const met = [];
+  for (let i = 0; i < 3; i++) {
+    const right = await answer(page); met.push(await page.textContent('#sum'));
+    if (i === 1) await tap(page, right.slice(0, -1) + ((+right.at(-1) + 1) % 10 || 1));
+    await page.clock.runFor(1_000); await tap(page, right);
+  }
+  met.push(await page.textContent('#sum')); await page.clock.runFor(130_000); await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage[KEY + '.unsent']).length), 1, 'kept until it can be sent');
+  online = true; await page.reload(); await page.waitForTimeout(400); await page.reload(); await page.waitForTimeout(400);
+  assert.equal(sent.length, 1); const [t] = sent, player = await page.evaluate(() => JSON.parse(localStorage[KEY + '.player']));
+  assert.deepEqual([t.p_game, t.p_day, t.p_questions, t.p_input], [GAME === 'numbat' ? 'numbat' : '120', '2026-12-30', 2, 'touch']);
+  assert.match(t.p_id, /^[0-9a-f]{32}$/); assert.ok(!JSON.stringify(t).includes(player), 'says nothing about who played');
+  assert.deepEqual(t.p_sums.map(([op, a, b]) => `${a} ${op.replace('-', '−')} ${b}`), met);
+  assert.deepEqual(t.p_sums.map((q) => q.slice(4)), [[0, 1], [1, 1], [0, 1], [0, 0]]);
+  assert.ok(t.p_sums.every((q) => Number.isInteger(q[3]) && q[3] >= 0)); assert.equal(t.p_sums.reduce((n, q) => n + q[3], 0), 120_000, 'the times fill the round');
+  assert.deepEqual(page.problems, []);
+});
+
 await test('branding: on home and results, never during play, and no made-up players anywhere', async () => {
   const page = await open(phone);
-  assert.equal(await page.title(), 'Numbat'); assert.ok(await page.isVisible('.home .brand .mark'));
+  assert.equal(await page.title(), G.title); assert.ok(await page.isVisible('.home .brand'));
   assert.equal(await page.$('#preview'), null);
   await page.tap('#go'); await page.clock.runFor(2_200);
-  assert.equal(await page.$('.brand'), null); assert.doesNotMatch(await page.textContent('main'), /Numbat/);
+  assert.equal(await page.$('.brand'), null); assert.ok(!(await page.textContent('main')).includes(G.title));
   await tap(page, await answer(page)); await page.clock.runFor(125_000);
-  assert.ok(await page.isVisible('.result .brand .mark')); assert.match(await page.textContent('.result'), /No scores yet/);
+  assert.ok(await page.isVisible('.result .brand')); assert.match(await page.textContent('.result'), /No scores yet/);
   await page.tap('#panel [data-tab="4"]');  assert.equal(await page.locator('.axis i').count(), 7); await fits(page, 'branded results');
   assert.doesNotMatch(await page.textContent('.result'), /Priya|Sunday|Sample|Prototype/i);
 });

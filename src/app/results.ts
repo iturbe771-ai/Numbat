@@ -1,13 +1,13 @@
 import { roundNumber } from '../engine/day.ts';
 import { mean, secondsByOperation, slowest } from '../engine/result.ts';
 import { questionText } from '../engine/questions.ts';
-import { shareText } from '../engine/share.ts';
 import { paceGaps, paceOf } from '../engine/stats.ts';
 import { historyChart } from './chart.ts';
+import { EDITION } from '#game';
+import { dayPanels, usualScore, wirePanels, youPanel } from './daytabs.ts';
 import { calmMotion, el, markClass, stripHtml } from './dom.ts';
-import { againstToday, betterThan, count, everyoneHtml } from './everyone.ts';
-import { brand } from './brand.ts';
-import { onShare, pageLink } from './share.ts';
+import { againstToday, count, everyoneHtml } from './everyone.ts';
+import { onShare } from './share.ts';
 import type { Finished } from './play.ts';
 import type { SavedRound } from './storage.ts';
 import { facts, focusMain, signed } from './ui.ts';
@@ -83,37 +83,40 @@ function reveal(root: HTMLElement, { result }: Pick<Finished, 'result'>, before:
   return finish;
 }
 
-export interface ResultActions { practise(): void; progress(): void; home(): void; answers(): void }
+export interface ResultActions { practise(): void; progress(): void; home(): void; answers(): void; message(): string }
 
 export function resultScreen(root: HTMLElement, { saved, result }: Finished, before: readonly SavedRound[], go: ResultActions): () => void {
   const daily = saved.kind === 'daily';
   const ops = secondsByOperation(result.answered), longest = Math.max(...ops.map((o) => o.seconds), 0.1);
   const slow = result.answered.length >= 6 ? slowest(result.answered) : [];
   const history = [...before, saved];
-  const usual = before.length ? Math.round(mean(before.slice(-30).map((r) => r.score))) : null;
+  const usual = usualScore(before);
   const bestRun = Math.max(result.longestRun, ...before.map((r) => r.longestRun ?? 0));
-  root.innerHTML = `
-  <main class="result">
-    <header>${brand}<span>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : 'Practice'}</span></header>
-    <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved, before)}</p><b id="live" aria-hidden="true"></b></div></div>
-    ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
-    <div class="later">
-      ${history.length > 1 ? `<section><h2>${daily ? 'Daily' : 'Practice'} rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: daily })}</section>` : ''}
-      <div class="actions">${daily
-        ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="progress">Progress</button><button class="second" id="again">Practice</button><button class="second" id="answers">Answers</button><button class="second" id="home">Done</button></div>'
-        : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="answers">Answers</button><button class="second" id="home">Done</button></div>'}</div>
-      ${daily ? `<section id="everyone">${everyoneHtml(saved, usual)}</section>` : ''}
-      ${sections(result.sections, before)}
+  const detail = `${sections(result.sections, before)}
       ${facts([['Longest run', result.longestRun], ['Best run ever', bestRun], ['Wrong', saved.misses]])}
       ${ops.length ? `<section><h2>Time per answer</h2><ul class="ops">${ops.map((o) =>
         `<li><span>${NAMES[o.op]}</span><i class="${o.seconds === longest && ops.length > 1 ? 'slow' : ''}" style="width:${(o.seconds / longest) * 100}%"></i><b>${o.seconds.toFixed(1)} s</b></li>`).join('')}</ul></section>` : ''}
       ${slow.length ? `<section><h2>Slowest</h2><ul class="slow-list">${slow.map(({ question: q, took }) =>
-        `<li><span>${questionText(q)} = <b>${q.answer}</b></span><span>${(took / 1000).toFixed(1)} s</span></li>`).join('')}</ul></section>` : ''}
+        `<li><span>${questionText(q)} = <b>${q.answer}</b></span><span>${(took / 1000).toFixed(1)} s</span></li>`).join('')}</ul></section>` : ''}`;
+  root.innerHTML = `
+  <main class="result">
+    <header>${EDITION.brand}<span>${daily ? `Round ${roundNumber(Date.parse(saved.day))}` : 'Practice'}</span></header>
+    <div class="score"><h1 aria-label="${saved.score}"><span id="total" aria-hidden="true">${saved.score}</span></h1><div class="verdict"><p class="later">${comparison(saved, before)}</p><b id="live" aria-hidden="true"></b></div></div>
+    ${stripHtml(result.perSecond, `${saved.score} answers across 120 seconds`)}
+    <div class="later">
+      ${!daily && history.length > 1 ? `<section><h2>Practice rounds</h2>${historyChart(history, { show: 30, height: 150, byDate: false })}</section>` : ''}
+      <div class="actions">${daily
+        ? '<button class="main" id="share">Share</button><div class="pair"><button class="second" id="again">Practice</button><button class="second" id="answers">Answers</button><button class="second" id="home">Done</button></div>'
+        : '<button class="main" id="again">Again</button><div class="pair"><button class="second" id="answers">Answers</button><button class="second" id="home">Done</button></div>'}</div>
+      ${daily ? dayPanels('section', everyoneHtml(saved, usual), youPanel(history), detail) : detail}
     </div>
   </main>`;
-  onShare(root.querySelector('#share'), () => shareText(saved, before, pageLink(), [betterThan(saved)].filter(Boolean)));
-  const everyone = root.querySelector('#everyone');
-  if (everyone) void count(saved).then(() => { everyone.innerHTML = everyoneHtml(saved, usual); });
+  onShare(root.querySelector('#share'), go.message);
+  if (daily) {
+    const counted = count(saved);
+    wirePanels(root, saved, usual, counted);
+    void counted.then(() => { el(root, '.verdict p').innerHTML = comparison(saved, before); });
+  }
   el(root, '#again').addEventListener('click', go.practise);
   root.querySelector('#progress')?.addEventListener('click', go.progress);
   el(root, '#answers').addEventListener('click', go.answers);

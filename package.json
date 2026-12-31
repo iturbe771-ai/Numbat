@@ -9,10 +9,10 @@
   "scripts": {
     "dev": "node build.mjs --serve",
     "build": "node build.mjs",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.ts",
-    "test:screens": "node tests/screens.mjs",
-    "release": "npm run build && cp dist/index.html index.html",
+    "typecheck": "tsc --noEmit && tsc --noEmit --customConditions the120",
+    "test": "node --test tests/*.test.ts && node --conditions=the120 --test tests/*.test.ts",
+    "test:screens": "node tests/screens.mjs && GAME=the120 node tests/screens.mjs",
+    "release": "node build.mjs --release",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {
@@ -20,5 +20,17 @@
     "esbuild": "0.28.2",
     "playwright": "1.63.0",
     "typescript": "6.0.3"
+  },
+  "imports": {
+    "#game": {
+      "the120": "./src/games/the120/game.ts",
+      "numbat": "./src/games/numbat/game.ts",
+      "default": "./src/games/numbat/game.ts"
+    },
+    "#look": {
+      "the120": "./src/games/the120/look.ts",
+      "numbat": "./src/games/numbat/look.ts",
+      "default": "./src/games/numbat/look.ts"
+    }
   }
 }

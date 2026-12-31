@@ -4,6 +4,7 @@ import { createRound, orderForPlayer, questionText } from '../engine/questions.t
 import { summarise, usualBy, type Result } from '../engine/result.ts';
 import { createClock } from './clock.ts';
 import { note } from './everyone.ts';
+import { keepTimings, sendTimings } from './timings.ts';
 import { calmMotion, el, markClass, stripHtml } from './dom.ts';
 import { questionsVersion, store, type ActiveRound, type InputType, type Kind, type RoundLog, type SavedRound } from './storage.ts';
 
@@ -13,16 +14,16 @@ export function questionsFor(round: Pick<ActiveRound, 'seed' | 'kind' | 'day'>) 
   return orderForPlayer(round.kind === 'daily' ? createRound(round.seed, weekdayOf(round.day)) : createRound(round.seed), `${round.seed}:${store.player()}`);
 }
 export function finish(round: ActiveRound): Finished {
-  const result = summarise(questionsFor(round), round.entries);
+  const questions = questionsFor(round), result = summarise(questions, round.entries);
   const input: InputType = !round.taps ? 'keyboard' : !round.keys ? 'touch' : 'mixed';
   const saved: SavedRound = {
     kind: round.kind, day: round.day, finishedAt: Date.now(), score: result.score, misses: result.misses, longestRun: result.longestRun,
     sections: [...result.sections], autoClear: round.autoClear, input, rules: round.rules, questions: questionsVersion(round),
   };
   store.setActive(null);
-  store.add(saved);
+  const isNew = store.add(saved);
   const log: RoundLog = { kind: round.kind, day: round.day, seed: round.seed, entries: round.entries, questions: questionsVersion(round) };
-  if (round.kind === 'daily') store.setLog(log);
+  if (round.kind === 'daily') { store.setLog(log); if (isNew) keepTimings(round.day, questionsVersion(round), input, questions, round.entries); void sendTimings(); }
   return { saved, result, log };
 }
 

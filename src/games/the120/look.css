@@ -1,0 +1,3 @@
+/* The 120's own touches. Loaded after style.css. */
+.home .lead{text-wrap:balance}
+.result .tabs{margin-top:20px}.recent .tabs{margin:0 0 20px}.recent .panel>.pace{padding-top:0}.result section.panel,.panel>.pace{margin-top:0;padding-top:20px;border-top:0}.panel .facts{margin-top:18px}.panel .link{display:block;margin-top:10px}

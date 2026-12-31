@@ -44,6 +44,8 @@ A private dashboard counts players, returns, groups, and who started, shared or 
 ## Brand
 Working name: Numbat, provisional until trademark checks before public launch. A small mint silhouette with a striped back sits beside the name on the home and results screens. The favicon is a bolder head and shoulders. Never during play.
 
+The 120: 120 seconds, as many sums as you can. Same game, no animals: the name alone as its brand, and a 1.5-second replay after a daily round instead of the walk.
+
 ## Animals
 Provisional ranges, from scores in 120 seconds: kangaroo 0, wombat 20, echidna 30, platypus 40, night parrot 50, Tasmanian tiger 65 (extinct), drop bear 85 (mythical). Each is found where it would really live; only the drop bear is up a tree. No collections, unlocks, predators or currencies.
 

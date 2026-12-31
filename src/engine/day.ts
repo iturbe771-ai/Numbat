@@ -1,4 +1,4 @@
-import { EDITION } from '../edition.ts';
+import { EDITION } from '#game';
 const DAY_MS = 86_400_000;
 /** Round 1. The final number sequence is set at public launch. */
 const FIRST_DAY = Date.UTC(2026, 11, 30) / DAY_MS;

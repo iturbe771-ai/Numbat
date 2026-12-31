@@ -1,12 +1,10 @@
 import { utcDay } from '../engine/day.ts';
-import { brand } from './brand.ts';
+import { EDITION } from '#game';
 import { el } from './dom.ts';
 import { ask, note } from './everyone.ts';
 import { pageLink, send } from './share.ts';
 import { store } from './storage.ts';
 import { tabs } from './ui.ts';
-
-const GAME = 'numbat', TITLE = 'Numbat';
 
 export interface Member { nick: string; you: boolean; today: number | null; w: number | null; wn: number; m: number | null; mn: number; points?: number | null; played?: number }
 export interface Club { code: string; name: string; members: Member[] }
@@ -18,7 +16,7 @@ const safe = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.ch
 
 /** Fetches this player's groups. Without a connection, the last ones seen stay. */
 export async function refreshClubs(): Promise<void> {
-  const clubs = await ask('club_mine', { p_game: GAME, p_player: store.player() });
+  const clubs = await ask('club_mine', { p_game: EDITION.id, p_player: store.player() });
   if (isClubs(clubs)) store.setClubs({ day: utcDay(Date.now()), clubs });
 }
 export const clubsNow = (): Club[] => { const kept = store.clubs()?.clubs; return isClubs(kept) ? kept : []; };
@@ -49,7 +47,7 @@ export function friendsPanel(box: HTMLElement, ready: Promise<unknown> = Promise
       form.addEventListener('submit', async (e) => {
         e.preventDefault(); button.disabled = true;
         const nick = el<HTMLInputElement>(box, '#nick').value.trim(), name = el<HTMLInputElement>(box, '#club').value.trim();
-        const code = nick && name ? await ask('club_create', { p_game: GAME, p_player: store.player(), p_nick: nick, p_name: name }) : null;
+        const code = nick && name ? await ask('club_create', { p_game: EDITION.id, p_player: store.player(), p_nick: nick, p_name: name }) : null;
         button.disabled = false;
         if (typeof code !== 'string') { status.textContent = 'Not saved. Try again'; return; }
         store.setNick(nick); adding = false; await refreshClubs(); draw();
@@ -58,7 +56,7 @@ export function friendsPanel(box: HTMLElement, ready: Promise<unknown> = Promise
     }
     box.innerHTML = `${tabs('period', PERIODS.map((p) => p.name), period)}${clubs.map((c, i) => `<section class="club"><h2>${safe(c.name)}</h2>${table(c, period)}<div class="club-row"><button class="second" data-invite="${i}">Invite</button><button class="link" data-leave="${i}">Leave</button></div></section>`).join('')}<button class="link" id="more">New group</button>`;
     el(box, '#period').addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('[data-tab]'); if (b) { period = +b.dataset.tab!; draw(); } });
-    box.querySelectorAll<HTMLElement>('[data-invite]').forEach((b) => b.addEventListener('click', () => { const c = clubs[+b.dataset.invite!]!; void send(b, `Join ${c.name} on ${TITLE}\n${pageLink()}#join-${c.code}`); note('invite'); }));
+    box.querySelectorAll<HTMLElement>('[data-invite]').forEach((b) => b.addEventListener('click', () => { const c = clubs[+b.dataset.invite!]!; void send(b, `Join ${c.name} on ${EDITION.title}\n${pageLink()}#join-${c.code}`); note('invite'); }));
     box.querySelectorAll<HTMLElement>('[data-leave]').forEach((b) => b.addEventListener('click', async () => {
       if (b.textContent === 'Leave') { b.textContent = 'Sure? Leave'; return; }
       await ask('club_leave', { p_code: clubs[+b.dataset.leave!]!.code, p_player: store.player() }); await refreshClubs(); draw();
@@ -75,16 +73,16 @@ export const invited = (): string => /^#join-([0-9a-f]{12})$/.exec(location.hash
 /** What an invited friend sees first. */
 export function joinScreen(root: HTMLElement, code: string, done: () => void): void {
   history.replaceState(null, '', location.pathname);
-  root.innerHTML = `<main class="intro joining"><header>${brand}</header><p class="note" role="status">One moment</p></main>`;
-  void ask('club_name', { p_game: GAME, p_code: code }).then((name) => {
+  root.innerHTML = `<main class="intro joining"><header>${EDITION.brand}</header><p class="note" role="status">One moment</p></main>`;
+  void ask('club_name', { p_game: EDITION.id, p_code: code }).then((name) => {
     const main = root.querySelector('.joining'); if (!main) return;
-    const body = (html: string) => { main.innerHTML = `<header>${brand}</header>${html}`; };
+    const body = (html: string) => { main.innerHTML = `<header>${EDITION.brand}</header>${html}`; };
     if (typeof name !== 'string') { body('<h1>Group not found</h1><button class="main">Play anyway</button>'); el(root, '.main').addEventListener('click', done); return; }
     body(`<h1>${safe(name)}</h1><form class="join">${field('nick', 'Your name', 16, store.nick())}<button class="main">Join</button><p class="note" role="status">They see your name and scores</p></form><button class="link" id="skip">Not now</button>`);
     el(root, '#skip').addEventListener('click', done);
     el<HTMLFormElement>(root, 'form').addEventListener('submit', async (e) => {
       e.preventDefault(); const button = el<HTMLButtonElement>(root, '.main'), nick = el<HTMLInputElement>(root, '#nick').value.trim(); button.disabled = true;
-      const joined = nick ? await ask('club_join', { p_game: GAME, p_code: code, p_player: store.player(), p_nick: nick }) : false;
+      const joined = nick ? await ask('club_join', { p_game: EDITION.id, p_code: code, p_player: store.player(), p_nick: nick }) : false;
       button.disabled = false;
       if (joined !== true) { el(root, '[role=status]').textContent = joined === false && nick ? 'Group is full' : 'Not saved. Try again'; return; }
       store.setNick(nick); await refreshClubs();

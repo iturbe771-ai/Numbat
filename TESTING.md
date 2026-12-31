@@ -1,9 +1,9 @@
 # Testing
 
-Last full run: 30 December 2026, Chrome on Linux.
+Last full run: 31 December 2026, Chrome on Linux. Every test runs on both games, except the walk, which only Numbat has. When the two games were joined, each screen was also compared with the version before it: the same words, and the same pixels where the clock and random order allow, apart from the footer.
 
-- **36 engine tests**, including regressions for: answers during the guessing pause; values and times the game could never record; malformed, oversized and wrongly versioned data; charts leaving their frame; tied players counted as beaten. Also random key presses where `verify()` must agree with the live game.
-- **27 browser tests:** full daily round; one attempt from question 1, with Cancel; reload and resume; returning after time is up; midnight; question version changes; a second tab; keyboard; race; four screen sizes; progress; sharing on a phone and a computer; the score counter, including no connection and bad replies; no made-up players; the walk, with all seven animals; real-time typing and clock.
+- **38 engine tests**, including regressions for: answers during the guessing pause; values and times the game could never record; malformed, oversized and wrongly versioned data; charts leaving their frame; tied players counted as beaten. Also random key presses where `verify()` must agree with the live game.
+- **28 browser tests:** full daily round; one attempt from question 1, with Cancel; reload and resume; returning after time is up; midnight; question version changes; a second tab; keyboard; race; four screen sizes; progress; sharing on a phone and a computer; the score counter, including no connection and bad replies; answer times sent once, without the player; no made-up players; the walk, with all seven animals; real-time typing and clock.
 - The torch path was also checked frame by frame at two phone sizes: the animal is never lit before the end.
 
 ## Not tested

@@ -1,0 +1,4 @@
+-- Applied to the Supabase project "numbat" on 31 December 2026 as the migration round_timings. Used by both games.
+-- The full SQL, with its checks on size and shape, is in that project under Database > Migrations.
+-- round_timings (id, game, day, questions, input, sums). sums: [op, left, right, milliseconds, wrong tries, 1 if solved].
+-- Closed to the page except through submit_timings(). No player ID.
