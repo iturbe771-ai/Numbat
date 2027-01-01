@@ -5,6 +5,7 @@ import { createGame, pressClear, pressDelete, pressDigit, replay, ROUND_MS, type
 import { createRound, GROUP_SIZE, HARD_ABOVE, isHard, levelAt, OPERATIONS, orderForPlayer, QUESTIONS_VERSION, questionText, ROUND_QUESTIONS, RULES_VERSION, type Question } from '../src/engine/questions.ts';
 import { median, secondsByOperation, slowest, summarise, usualBy, verify } from '../src/engine/result.ts';
 import { EDITION } from '#game';
+import { LEVELS, levelOf } from '../src/engine/levels.ts';
 import { attempts } from '../src/engine/attempts.ts';
 import { between, createRandom } from '../src/engine/random.ts';
 import { improvement, movingAverage, standing, usualRange } from '../src/engine/stats.ts';
@@ -312,12 +313,11 @@ test('days turn over at midnight UTC', () => {
   assert.equal(roundNumber(before), 1); assert.equal(roundNumber(after), 2);
   assert.equal(msToNextRound(before), 1_000);
 });
-test('a shared result says only what is true, in few lines', () => {
-  const day = (i: number) => utcDay(Date.UTC(2026, 11, 30 + i)), first = { day: day(0), score: 20, sections: [3, 4, 2, 3, 7, 1] };
-  assert.equal(shareText(first, [], 'https://x/'), EDITION.title + ' #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n\nBeat me: https://x/');
-  const week = Array.from({ length: 7 }, (_, i) => ({ day: day(i), score: 20 + (i % 2), sections: [4, 4, 3, 4, 4, 1] }));
-  assert.equal(shareText({ day: day(7), score: 26, sections: [6, 5, 3, 4, 7, 1] }, week, 'https://x/', ['Better than 70% of players']),
-    EDITION.title + ' #8\n26 correct in 120 seconds\n🟩🟨🟨🟨🟩🟨\nBetter than 70% of players\n\nBeat me: https://x/');
-  const low = shareText({ day: day(7), score: 12, sections: [2, 2, 2, 2, 2, 2] }, week, 'https://x/');
-  assert.doesNotMatch(low, /average/); assert.match(low, /⬜⬜🟨⬜⬜🟨/);
+test('a shared result has one green box for each level reached', () => {
+  assert.equal(shareText({ day: '2026-12-30', score: 20 }, 'https://x/'), EDITION.title + ' #1\n20 correct in 120 seconds\n🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜\n\nBeat me: https://x/');
+  assert.equal(shareText({ day: '2027-01-06', score: 80 }, 'https://x/', ['Better than 70% of players']),
+    EDITION.title + ' #8\n80 correct in 120 seconds\n🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩\nBetter than 70% of players\n\nBeat me: https://x/');
+  let last = 0;
+  for (let score = 0; score <= 240; score++) { const level = levelOf(score); assert.ok(level >= last && level < LEVELS.length); last = level; assert.equal([...shareText({ day: '2026-12-30', score }, 'x').split('\n')[2]!].length, LEVELS.length); }
+  LEVELS.forEach((from, i) => { assert.equal(levelOf(from), i); if (from) assert.equal(levelOf(from - 1), i - 1); });
 });

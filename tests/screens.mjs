@@ -244,7 +244,7 @@ await test('sharing: a phone opens its share screen, a computer copies, and clos
   const today = played(1, 'daily', { day: '2026-12-30', score: 20, sections: [3, 4, 2, 3, 7, 1] });
   const spy = (outcome) => `;window.sent=[];navigator.share=(d)=>{sent.push(d);return ${outcome}};Object.defineProperty(navigator,'clipboard',{value:{writeText:async(t)=>{sent.push('copied '+t)}}});`;
   const code = (list) => JSON.parse(JSON.stringify(list).replace(/#from-[0-9a-f]{10}/, '#from-CODE'));
-  const want = `${G.title} #1\n20 correct in 120 seconds\n🟨🟨🟨🟨🟩⬜\n${G.found}\nBeat me: ${url}#from-CODE`;
+  const want = `${G.title} #1\n20 correct in 120 seconds\n🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜\n${G.found}\nBeat me: ${url}#from-CODE`;
   let page = await open(phone, { seed: seedWith(today) + spy('Promise.resolve()') });
   await shot(page, 'home-share'); await fits(page, 'home with share'); await page.tap('#share');
   assert.deepEqual(code(await page.evaluate(() => sent)), [{ text: want }]);
@@ -268,7 +268,7 @@ await test('counter: sends one score, shows and shares the percentage, and copes
   let page = await visit([[12, 3], [20, 1], [31, 1]]);
   assert.equal(page.asked.length, 1); assert.deepEqual([page.asked[0].p_day, page.asked[0].p_score], ['2026-12-30', 20]); assert.match(page.asked[0].p_player, /^[0-9a-f]{32}$/);
   assert.equal(await page.textContent('#better'), 'Better than 60% of players'); await shot(page, 'home-better'); await fits(page, 'home with percentage');
-  await page.tap('#share'); assert.match((await page.evaluate(() => sent))[0], new RegExp(`🟨🟨🟨🟨🟩⬜\n${G.found}Better than 60% of players\n\nBeat me`));
+  await page.tap('#share'); assert.match((await page.evaluate(() => sent))[0], new RegExp(`🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜\n${G.found}Better than 60% of players\n\nBeat me`));
   for (const reply of [[[20, 1]], [[20, 1], [40, 5]], null, { odd: true }, [['20', 1]]]) {
     page = await visit(reply); assert.equal(await page.textContent('#better'), '');
     await page.tap('#share'); assert.doesNotMatch((await page.evaluate(() => sent))[0], /Better|NaN|undefined/); assert.deepEqual(page.problems, []);
@@ -337,7 +337,7 @@ await test('progress: ranked and practice stay apart, with averages only when ea
 
 if (GAME === 'numbat') await test('walk: only the eyes show until the torch settles, every animal is found, and nothing waits for it', async () => {
   const shown = [];
-  for (const score of [0, 20, 30, 40, 50, 65, 85]) {
+  for (const score of [0, 14, 18, 22, 26, 31, 37, 45, 60, 80]) {
     const page = await open(phone);
     // A round whose time ran out while away goes straight to its result.
     await page.tap('#go'); await page.clock.runFor(2_200);
@@ -349,7 +349,7 @@ if (GAME === 'numbat') await test('walk: only the eyes show until the torch sett
     await page.clock.runFor(4_500); assert.equal(await page.$('.eyes'), null, 'the eyes have faded');
     shown.push((await page.textContent('.name')).replace(/\+\d+$/, '').trim()); assert.deepEqual(page.problems, []); await page.context().close();
   }
-  assert.deepEqual(shown, ['Kangaroo', 'Wombat', 'Echidna', 'Platypus', 'Night parrot', 'Tasmanian tiger extinct', 'Drop bear mythical']);
+  assert.deepEqual(shown, ['Kangaroo', 'Emu', 'Wombat', 'Echidna', 'Platypus', 'Bilby', 'Quoll', 'Night parrot', 'Tasmanian tiger extinct', 'Drop bear mythical']);
 });
 
 await test('friends: create a group, invite, join by link, rank, and never trust a name as page code', async () => {

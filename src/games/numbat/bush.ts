@@ -1,18 +1,18 @@
 // The bush by moonlight: drawing, torch and the walk after a round.
 import { ART } from './animals.gen.ts';
 import { ROUND_MS } from '../../engine/game.ts';
+import { LEVELS, levelOf } from '../../engine/levels.ts';
 const SECONDS = ROUND_MS / 1000;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const scaled = (per120: number) => Math.round(per120 * SECONDS / 120);
-export type Kind3 = '' | 'extinct' | 'mythical';
-/** Provisional: needs real 120-second scores. w and the eye position describe the drawing. */
+/** One for each of LEVELS. w and the eye position describe the drawing. */
 export const TIERS = [
-  { from: 0, id: 'kangaroo', name: 'Kangaroo', w: 178, ex: .14, ey: .24, note: '' }, { from: scaled(20), id: 'wombat', name: 'Wombat', w: 222, ex: .13, ey: .46, note: '' },
-  { from: scaled(30), id: 'echidna', name: 'Echidna', w: 236, ex: .25, ey: .72, note: '' }, { from: scaled(40), id: 'platypus', name: 'Platypus', w: 262, ex: .28, ey: .34, note: '' },
-  { from: scaled(50), id: 'parrot', name: 'Night parrot', w: 226, ex: .18, ey: .2, note: '' }, { from: scaled(65), id: 'tiger', name: 'Tasmanian tiger', w: 288, ex: .15, ey: .22, note: 'extinct' },
-  { from: scaled(85), id: 'bear', name: 'Drop bear', w: 288, ex: .35, ey: .53, note: 'mythical' },
-];
-export const tierOf = (score: number) => TIERS.findLastIndex((t) => score >= t.from);
+  { id: 'kangaroo', name: 'Kangaroo', w: 178, ex: .14, ey: .24, note: '' }, { id: 'emu', name: 'Emu', w: 152, ex: .2, ey: .09, note: '' },
+  { id: 'wombat', name: 'Wombat', w: 222, ex: .13, ey: .46, note: '' }, { id: 'echidna', name: 'Echidna', w: 236, ex: .25, ey: .72, note: '' },
+  { id: 'platypus', name: 'Platypus', w: 262, ex: .28, ey: .34, note: '' }, { id: 'bilby', name: 'Bilby', w: 232, ex: .19, ey: .58, note: '' },
+  { id: 'quoll', name: 'Quoll', w: 268, ex: .126, ey: .375, note: '' }, { id: 'parrot', name: 'Night parrot', w: 226, ex: .18, ey: .2, note: '' },
+  { id: 'tiger', name: 'Tasmanian tiger', w: 288, ex: .15, ey: .22, note: 'extinct' }, { id: 'bear', name: 'Drop bear', w: 288, ex: .35, ey: .53, note: 'mythical' },
+].map((t, i) => ({ ...t, from: LEVELS[i]! }));
+export const tierOf = levelOf;
 export interface Palette { dusk: Rgb[]; near: Rgb; base: string; soil: string; soft?: true }
 export const eyes = (x: number, y: number, size: number, extra = '') =>
   `<span class="eyes ${extra}" data-x="${x}" data-y="${y}" style="left:${x * 100}%;top:${y * 100}%;--s:${size}px;animation-delay:-${(x * 7 + y * 5) % 6}s"><i></i><i></i></span>`;
@@ -166,8 +166,14 @@ export function bushView(scene: HTMLElement, marks: Mark[] = [], pal: Palette = 
     }
     if (b.id === 'echidna') { if (!front) { put('mound', 0, x + w * .5, y, w * .5); put('mound', 1, x - w * .62, y - w * .02, w * .32, 1.05); } else { put('grass', 0, x + w * .34, y + w * .05, w * .3); put('grass', 3, x - w * .3, y + w * .05, w * .2); } return; }
     if (b.id === 'parrot') { if (!front) { put('spin', 0, x + w * .5, y + w * .02, w * .66); put('spin', 1, x - w * .62, y, w * .5, 1.08); } else { put('spin', 2, x - w * .2, y + w * .09, w * .26, .85); put('spin', 1, x + w * .3, y + w * .1, w * .32, .85); } return; }
+    if (b.id === 'bilby') { // its burrow, in spinifex country
+      if (!front) { put('spin', 0, x - w * .62, y, w * .42); g.fillStyle = ink('mound'); g.beginPath(); g.ellipse(x + w * .5, y + w * .02, w * .36, w * .26, 0, Math.PI, 0); g.fill(); g.fillStyle = lit ? '#3A2A1E' : '#080D12'; g.beginPath(); g.ellipse(x + w * .52, y + w * .02, w * .17, w * .15, 0, Math.PI, 0); g.fill(); }
+      else { put('spin', 1, x + w * .36, y + w * .07, w * .24, .85); put('grass', 3, x - w * .3, y + w * .06, w * .2); }
+      return;
+    }
+    if (b.id === 'quoll') { if (!front) { put('rock', 1, x + w * .46, y, w * .4); put('fern', 1, x - w * .54, y, w * .3); } else { put('grass', 2, x + w * .34, y + w * .05, w * .22); put('fern', 3, x - w * .36, y + w * .06, w * .16, .85); } return; }
     if (b.id === 'tiger') { if (!front) { put('rock', 0, x + w * .5, y, w * .3); put('fern', 2, x - w * .56, y, w * .3); } else { put('fern', 0, x + w * .4, y + w * .06, w * .2, .85); put('grass', 1, x - w * .2, y + w * .05, w * .2); } return; }
-    if (front) { put('grass', 0, x - w * .25, y + w * .06, w * .32); put('grass', 2, x + w * .3, y + w * .07, w * .36); } // kangaroo: open grass
+    if (front) { put('grass', 0, x - w * .25, y + w * .06, w * .32); put('grass', 2, x + w * .3, y + w * .07, w * .36); } // kangaroo and emu: open grass
   }
   return { W, H, horizon: level, bob(by: number) { horizon = level + by; }, draw(c: number, time: number, light?: { x: number; y: number; r: number }, beasts: Beast[] = []) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0); pass(c, time, null);

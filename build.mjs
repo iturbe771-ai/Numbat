@@ -24,6 +24,7 @@ for (const [game, site] of Object.entries(SITES)) {
   if (process.argv.includes('--release')) {
     await writeFile(`${site}/index.html`, page);
     await copyFile(`src/games/${game}/icon.png`, `${site}/apple-touch-icon.png`);
+    await copyFile(`src/games/${game}/preview.jpg`, `${site}/preview.jpg`);
   }
 }
 if (process.argv.includes('--serve')) {

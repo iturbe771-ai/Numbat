@@ -23,7 +23,7 @@ function show(screen: () => void | (() => void)): void { leave(); leave = () => 
 
 const todays = () => store.rounds('daily').find((r) => r.day === utcDay(Date.now()));
 const message = (round: SavedRound): string =>
-  shareText(round, store.history('daily').filter((r) => r.day < round.day), shareLink(), [...(LOOK.share?.(round) ?? []), betterThan(round)].filter(Boolean));
+  shareText(round, shareLink(), [...(LOOK.share?.(round) ?? []), betterThan(round)].filter(Boolean));
 
 rememberSource();
 let invite = invited(); // kept until any running round is finished

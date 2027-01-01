@@ -47,7 +47,7 @@ Working name: Numbat, provisional until trademark checks before public launch. A
 The 120: 120 seconds, as many sums as you can. Same game, no animals: the name alone as its brand, and a 1.5-second replay after a daily round instead of the walk.
 
 ## Animals
-Provisional ranges, from scores in 120 seconds: kangaroo 0, wombat 20, echidna 30, platypus 40, night parrot 50, Tasmanian tiger 65 (extinct), drop bear 85 (mythical). Each is found where it would really live; only the drop bear is up a tree. No collections, unlocks, predators or currencies.
+Ten, by score in 120 seconds: kangaroo 0, emu 14, wombat 18, echidna 22, platypus 26, bilby 31, quoll 37, night parrot 45, Tasmanian tiger 60 (extinct), drop bear 80 (mythical). Provisional, set from the first 13 rounds (`src/engine/levels.ts`). Each is found where it would really live; only the drop bear is up a tree. No collections, unlocks, predators or currencies.
 
 After a daily round you walk in, passing other eyes in the dark, more of them the further you go. The torch looks around while only the animal's eyes show, then settles on it: about 5 seconds in all, or steer it by hand. It never delays the score or Share.
 
@@ -65,13 +65,14 @@ A player gives a name (16 characters), names a group (24) and sends the invite l
 Answers lists every sum of the round with its answer, wrong tries crossed out, the time each took, and the sum the clock beat. Today's list stays available from the home screen.
 
 ## Sharing
-Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, pace squares, the animal spotted and the link. No average or personal best line. "Better than X% of players" follows the animal whenever at least one player has been beaten that day, at any number of players (owner's decision). Practice cannot be shared.
+Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, one green box of ten for each level reached, the animal spotted and the link. No average or personal best line. "Better than X% of players" follows the animal whenever at least one player has been beaten that day, at any number of players (owner's decision). Practice cannot be shared.
 
 ## Stage 2 screens, agreed but not built
 - Results order: score, distribution, share, leagues, history chart, detailed breakdown.
 - League table: column headings, daily, 7-day and 30-day views, how many have played, "not played" shown differently from 0, own row highlighted, one daily round counting in every league.
 - 7-day and 30-day tables need a minimum number of rounds. Proposed, to settle in the design: 4 of 7 and 15 of 30.
-- Shared squares come from the six 20-second blocks against the player's usual: green 2 or more ahead, amber within 1, white 2 or more behind.
+- Shared boxes show the level reached, out of ten, with the same score ranges in both games and on every day. They replaced six squares of pace against the player's own average, which nobody receiving them could read. Pace stays on its own tab.
+- Shared links show a picture in chats (`preview.jpg`), made from the game's own drawing.
 
 ## Later
 Stage 2: anonymous players, ranked server scoring, score distribution, leagues, sharing with rankings and leagues. Stage 3: name, email sign-in, public launch. After real data: named levels.
