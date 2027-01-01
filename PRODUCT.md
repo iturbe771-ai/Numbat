@@ -65,13 +65,13 @@ A player gives a name (16 characters), names a group (24) and sends the invite l
 Answers lists every sum of the round with its answer, wrong tries crossed out, the time each took, and the sum the clock beat. Today's list stays available from the home screen.
 
 ## Sharing
-Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, one green box of ten for each level reached, the animal spotted and the link. No average or personal best line. "Better than X% of players" follows the animal whenever at least one player has been beaten that day, at any number of players (owner's decision). Practice cannot be shared.
+Share is the main button after a daily round, on the results and home screens. Phones open their own share screen, which includes Copy. Computers copy. The message holds the round, score, five boxes, one green for every two levels, the animal spotted and the link. No average or personal best line. "Better than X% of players" follows the animal whenever at least one player has been beaten that day, at any number of players (owner's decision). Practice cannot be shared.
 
 ## Stage 2 screens, agreed but not built
 - Results order: score, distribution, share, leagues, history chart, detailed breakdown.
 - League table: column headings, daily, 7-day and 30-day views, how many have played, "not played" shown differently from 0, own row highlighted, one daily round counting in every league.
 - 7-day and 30-day tables need a minimum number of rounds. Proposed, to settle in the design: 4 of 7 and 15 of 30.
-- Shared boxes show the level reached, out of ten, with the same score ranges in both games and on every day. They replaced six squares of pace against the player's own average, which nobody receiving them could read. Pace stays on its own tab.
+- Shared boxes show the level reached, five boxes for ten levels, with the same score ranges in both games and on every day. They replaced six squares of pace against the player's own average, which nobody receiving them could read. Pace stays on its own tab.
 - Shared links show a picture in chats (`preview.jpg`), made from the game's own drawing.
 
 ## Later

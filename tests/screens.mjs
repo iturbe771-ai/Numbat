@@ -244,7 +244,7 @@ await test('sharing: a phone opens its share screen, a computer copies, and clos
   const today = played(1, 'daily', { day: '2026-12-30', score: 20, sections: [3, 4, 2, 3, 7, 1] });
   const spy = (outcome) => `;window.sent=[];navigator.share=(d)=>{sent.push(d);return ${outcome}};Object.defineProperty(navigator,'clipboard',{value:{writeText:async(t)=>{sent.push('copied '+t)}}});`;
   const code = (list) => JSON.parse(JSON.stringify(list).replace(/#from-[0-9a-f]{10}/, '#from-CODE'));
-  const want = `${G.title} #1\n20 correct in 120 seconds\n🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜\n${G.found}\nBeat me: ${url}#from-CODE`;
+  const want = `${G.title} #1\n20 correct in 120 seconds\n🟩🟩⬜⬜⬜\n${G.found}\nBeat me: ${url}#from-CODE`;
   let page = await open(phone, { seed: seedWith(today) + spy('Promise.resolve()') });
   await shot(page, 'home-share'); await fits(page, 'home with share'); await page.tap('#share');
   assert.deepEqual(code(await page.evaluate(() => sent)), [{ text: want }]);
@@ -268,7 +268,7 @@ await test('counter: sends one score, shows and shares the percentage, and copes
   let page = await visit([[12, 3], [20, 1], [31, 1]]);
   assert.equal(page.asked.length, 1); assert.deepEqual([page.asked[0].p_day, page.asked[0].p_score], ['2026-12-30', 20]); assert.match(page.asked[0].p_player, /^[0-9a-f]{32}$/);
   assert.equal(await page.textContent('#better'), 'Better than 60% of players'); await shot(page, 'home-better'); await fits(page, 'home with percentage');
-  await page.tap('#share'); assert.match((await page.evaluate(() => sent))[0], new RegExp(`🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜\n${G.found}Better than 60% of players\n\nBeat me`));
+  await page.tap('#share'); assert.match((await page.evaluate(() => sent))[0], new RegExp(`🟩🟩⬜⬜⬜\n${G.found}Better than 60% of players\n\nBeat me`));
   for (const reply of [[[20, 1]], [[20, 1], [40, 5]], null, { odd: true }, [['20', 1]]]) {
     page = await visit(reply); assert.equal(await page.textContent('#better'), '');
     await page.tap('#share'); assert.doesNotMatch((await page.evaluate(() => sent))[0], /Better|NaN|undefined/); assert.deepEqual(page.problems, []);

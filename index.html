@@ -1922,11 +1922,11 @@ ${inviteLink(c.code)}`);
 
   // src/engine/share.ts
   function shareText(round, link, extra = []) {
-    const reached = levelOf(round.score) + 1;
+    const green = Math.ceil((levelOf(round.score) + 1) / 2);
     return [
       `${EDITION.title} #${roundNumber(Date.parse(round.day))}`,
       `${round.score} correct in 120 seconds`,
-      "🟩".repeat(reached) + "⬜".repeat(LEVELS.length - reached),
+      "🟩".repeat(green) + "⬜".repeat(5 - green),
       ...extra,
       "",
       `Beat me: ${link}`

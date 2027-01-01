@@ -313,11 +313,11 @@ test('days turn over at midnight UTC', () => {
   assert.equal(roundNumber(before), 1); assert.equal(roundNumber(after), 2);
   assert.equal(msToNextRound(before), 1_000);
 });
-test('a shared result has one green box for each level reached', () => {
-  assert.equal(shareText({ day: '2026-12-30', score: 20 }, 'https://x/'), EDITION.title + ' #1\n20 correct in 120 seconds\n🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜\n\nBeat me: https://x/');
+test('a shared result has five boxes, one green for every two levels', () => {
+  assert.equal(shareText({ day: '2026-12-30', score: 20 }, 'https://x/'), EDITION.title + ' #1\n20 correct in 120 seconds\n🟩🟩⬜⬜⬜\n\nBeat me: https://x/');
   assert.equal(shareText({ day: '2027-01-06', score: 80 }, 'https://x/', ['Better than 70% of players']),
-    EDITION.title + ' #8\n80 correct in 120 seconds\n🟩🟩🟩🟩🟩🟩🟩🟩🟩🟩\nBetter than 70% of players\n\nBeat me: https://x/');
+    EDITION.title + ' #8\n80 correct in 120 seconds\n🟩🟩🟩🟩🟩\nBetter than 70% of players\n\nBeat me: https://x/');
   let last = 0;
-  for (let score = 0; score <= 240; score++) { const level = levelOf(score); assert.ok(level >= last && level < LEVELS.length); last = level; assert.equal([...shareText({ day: '2026-12-30', score }, 'x').split('\n')[2]!].length, LEVELS.length); }
+  for (let score = 0; score <= 240; score++) { const level = levelOf(score); assert.ok(level >= last && level < LEVELS.length); last = level; assert.equal([...shareText({ day: '2026-12-30', score }, 'x').split('\n')[2]!].length, 5); }
   LEVELS.forEach((from, i) => { assert.equal(levelOf(from), i); if (from) assert.equal(levelOf(from - 1), i - 1); });
 });
